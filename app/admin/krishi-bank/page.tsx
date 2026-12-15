@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ProtectedAdminLayout } from "@/components/admin/ProtectedLayout";
+import { deleteRecord } from "@/lib/admin/messages";
 import { PRODUCE_TYPES } from "@/content/produceTypes";
 import { MUNICIPALITIES } from "@/content/municipalities";
 
@@ -62,13 +63,8 @@ function KrishiBankContent() {
   };
 
   const remove = async (type: "farmer" | "buyer", refId: string) => {
-    if (!window.confirm("Remove this listing?")) return;
-    try {
-      const res = await fetch(`/admin/api/krishi-bank?type=${type}&refId=${encodeURIComponent(refId)}`, { method: "DELETE" });
-      if (res.ok) load();
-    } catch (err) {
-      console.error("Error removing listing:", err);
-    }
+    if (!window.confirm("Permanently remove this listing? This cannot be undone.")) return;
+    if (await deleteRecord(`/admin/api/krishi-bank?type=${type}&refId=${encodeURIComponent(refId)}`)) load();
   };
 
   const setApproved = async (refId: string, approved: boolean) => {
@@ -76,8 +72,8 @@ function KrishiBankContent() {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refId, approved }),
-    });
-    if (res.ok) setBuyers((prev) => prev.map((b) => (b.refId === refId ? { ...b, approved } : b)));
+    }).catch(() => null);
+    if (res?.ok) setBuyers((prev) => prev.map((b) => (b.refId === refId ? { ...b, approved } : b)));
     else window.alert("Could not update this buyer. Please try again.");
   };
 

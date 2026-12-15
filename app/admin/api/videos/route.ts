@@ -7,10 +7,19 @@ import { genRefId } from "@/lib/refId";
 import { readJson, type Body } from "@/lib/security/request";
 import { httpsUrl, Invalid, oneOf, optText, text } from "@/lib/security/validate";
 
+function youtubeIdOf(v: string | null): string | null {
+  if (!v) return null;
+  if (/^[\w-]{11}$/.test(v)) return v;
+  const m = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/.exec(v);
+  return m ? m[1] : null;
+}
+
 function videoData(b: Body) {
   const url = optText(b, "url", 500);
-  const youtubeId = optText(b, "youtubeId", 11);
-  if (youtubeId && !/^[\w-]{11}$/.test(youtubeId)) throw new Invalid("youtubeId");
+  // Either box may hold the whole YouTube link or just the 11-character ID.
+  const typed = optText(b, "youtubeId", 500);
+  const youtubeId = youtubeIdOf(typed) ?? (b.platform === "YouTube" ? youtubeIdOf(url) : null);
+  if (typed && !youtubeId) throw new Invalid("youtubeId");
   if (!url && !youtubeId) throw new Invalid("url_or_youtubeId");
   return {
     titleNe: text(b, "titleNe", 200), titleEn: text(b, "titleEn", 200),

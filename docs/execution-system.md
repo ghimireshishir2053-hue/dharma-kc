@@ -1,6 +1,6 @@
 # Lamjung Experts Initiative — Execution System
 
-End-to-end system for collecting, validating, and managing expert applications for the Lamjung Development Initiative led by Hon. Dharma Raj K.C., MP (Lamjung-1).
+End-to-end system for collecting, validating, and managing expert applications for the Lamjung Development Initiative led by Hon. Dharma Raj K.C., MP (Lamjung).
 
 **Runtime:** ~8–9 weeks from form launch to workshop.
 
@@ -12,7 +12,7 @@ End-to-end system for collecting, validating, and managing expert applications f
 
 **Form description (paste as-is):**
 
-> The Office of Hon. Dharma Raj K.C., MP (Lamjung-1) invites applications from experts and stakeholders to contribute to the Lamjung Development Initiative. Shortlisted applicants will be invited to a virtual consultation, followed by a 2–3 day workshop in Besisahar.
+> The Office of Hon. Dharma Raj K.C., MP (Lamjung) invites applications from experts and stakeholders to contribute to the Lamjung Development Initiative. Shortlisted applicants will be invited to a virtual consultation, followed by a 2–3 day workshop in Besisahar.
 >
 > **Deadline:** [Insert Date]  ·  **Queries:** office@dharmakc.np  ·  **Time to complete:** ~15–20 minutes
 

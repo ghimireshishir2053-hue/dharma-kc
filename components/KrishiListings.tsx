@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { STR, useLang } from "@/lib/i18n";
+import { STR, formatNumber, useLang } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { PRODUCE_TYPES } from "@/content/produceTypes";
 import { adToBs, bsDateLabel } from "@/lib/bsCalendar";
@@ -105,7 +105,7 @@ export default function KrishiListings({ show, refreshKey, onAdd }: { show: Role
         {rows.map((x) => {
           const p = PRODUCE_TYPES.find((y) => y.id === x.produce);
           const m = MUNICIPALITIES.find((y) => y.id === x.palika);
-          const place = m ? `${en ? m.en : m.ne}-${en ? x.ward : (x.ward ?? 0).toLocaleString("ne-NP")}` : x.city;
+          const place = m ? `${en ? m.en : m.ne}-${formatNumber(x.ward ?? 0, lang)}` : x.city;
           return (
             <li key={x.id} className="card" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

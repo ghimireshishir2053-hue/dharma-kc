@@ -6,6 +6,7 @@ import ProjectTracker from "@/components/ProjectTracker";
 import LamjungMap from "@/components/LamjungMap";
 import Videos from "@/components/Videos";
 import Footer from "@/components/Footer";
+import HashScroll from "@/components/HashScroll";
 
 export default function Page() {
   return (
@@ -18,6 +19,7 @@ export default function Page() {
       <Videos />
       <Footer />
       <AnnouncementModal />
+      <HashScroll />
     </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ProtectedAdminLayout } from "@/components/admin/ProtectedLayout";
+import { saveError } from "@/lib/admin/messages";
 import { MUNICIPALITIES } from "@/content/municipalities";
 
 interface PlaceDetail {
@@ -35,7 +36,11 @@ function PlacesContent() {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  const [error, setError] = useState<string | null>(null);
+  const wanted = useRef(selectedMuni);
+
   useEffect(() => {
+    wanted.current = selectedMuni;
     loadPlace();
     setEditing(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,32 +48,34 @@ function PlacesContent() {
 
   const loadPlace = async () => {
     setLoading(true);
-    try {
-      const response = await fetch(`/admin/api/places/${selectedMuni}`);
-      if (response.ok) setPlace(await response.json());
-    } catch (error) {
-      console.error("Error loading place:", error);
-    } finally {
-      setLoading(false);
-    }
+    setError(null);
+    const response = await fetch(`/admin/api/places/${selectedMuni}`).catch(() => null);
+    const data = response?.ok ? await response.json().catch(() => null) : null;
+    // A slow answer for a palika that is no longer selected must not fill this
+    // form: saving would then overwrite one palika with another's text.
+    if (wanted.current !== selectedMuni) return;
+    setPlace(data);
+    setLoading(false);
+  };
+
+  const choose = (id: typeof selectedMuni) => {
+    if (id === selectedMuni) return;
+    if (editing && !window.confirm("Leave without saving your changes?")) return;
+    setSelectedMuni(id);
   };
 
   const savePlace = async () => {
     if (!place) return;
-    try {
-      const response = await fetch(`/admin/api/places/${selectedMuni}`, {
-        method: "PUT",
-        headers: JSON_HEADERS,
-        body: JSON.stringify(place),
-      });
-      if (response.ok) {
-        setSaved(true);
-        setTimeout(() => setSaved(false), 3000);
-        setEditing(false);
-      }
-    } catch (error) {
-      console.error("Error saving place:", error);
-    }
+    setError(null);
+    const response = await fetch(`/admin/api/places/${selectedMuni}`, {
+      method: "PUT",
+      headers: JSON_HEADERS,
+      body: JSON.stringify(place),
+    }).catch(() => null);
+    if (!response?.ok) return setError(await saveError(response));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+    setEditing(false);
   };
 
   const addAttraction = () => {
@@ -82,7 +89,7 @@ function PlacesContent() {
   };
 
   if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
-  if (!place) return <div style={{ padding: "20px" }}>Place not found</div>;
+  if (!place) return <div style={{ padding: "20px" }}>Could not load this palika. <button onClick={loadPlace} style={{ textDecoration: "underline", color: "#0077B0" }}>Try again</button></div>;
 
   const inputStyle = (disabled: boolean): React.CSSProperties => ({
     width: "100%", padding: "10px", border: "1px solid #ddd", borderRadius: "6px",
@@ -103,7 +110,7 @@ function PlacesContent() {
           {MUNICIPALITIES.map((muni) => (
             <button
               key={muni.id}
-              onClick={() => setSelectedMuni(muni.id)}
+              onClick={() => choose(muni.id)}
               style={{
                 padding: "10px", borderRadius: "6px", cursor: "pointer",
                 border: selectedMuni === muni.id ? "2px solid #0094DA" : "1px solid #ddd",
@@ -117,12 +124,6 @@ function PlacesContent() {
           ))}
         </div>
       </div>
-
-      {saved && (
-        <div style={{ marginBottom: "20px", padding: "16px", background: "#d4edda", border: "1px solid #c3e6cb", borderRadius: "6px", color: "#155724" }}>
-          ✅ Changes saved successfully!
-        </div>
-      )}
 
       <div style={{ background: "white", padding: "30px", borderRadius: "12px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
         <h2 style={{ fontSize: "18px", marginBottom: "20px", color: "#2c3e50" }}>Featured destination</h2>
@@ -184,6 +185,13 @@ function PlacesContent() {
             </div>
           ))}
         </div>
+
+        {error && (
+          <div role="alert" style={{ padding: "12px 16px", background: "#f8d7da", border: "1px solid #f5c6cb", borderRadius: "6px", color: "#721c24", fontSize: "13px" }}>
+            {error}
+          </div>
+        )}
+        {saved && <div role="status" style={{ color: "#155724", fontSize: "13.5px", fontWeight: 600 }}>✅ Saved. The public site is updated.</div>}
 
         <div style={{ marginTop: "24px", display: "flex", gap: "12px" }}>
           {!editing ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { STR, useLang, lt } from "@/lib/i18n";
 import { EVENT_KINDS } from "@/content/eventKinds";
 import {
@@ -44,7 +44,18 @@ function EventList({ title, events, onPick }: { title: string; events: EventItem
   );
 }
 
+const noSubscription = () => () => {};
+
+/**
+ * The page is cached, so "today" in the server's copy can be days old. Draw the
+ * calendar only in the visitor's browser.
+ */
 export default function BsCalendar() {
+  const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
+  return inBrowser ? <Calendar /> : <div style={{ minHeight: "100vh" }} aria-busy="true" />;
+}
+
+function Calendar() {
   const { lang, t } = useLang();
   const today = useMemo(todayBs, []);
   const [view, setView] = useState<{ year: number; month: number }>({ year: today.year, month: today.month });

@@ -76,10 +76,11 @@ export default function AdminLogin() {
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: "18px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "13px", fontWeight: 600, color: "#14181D" }}>
+            <label htmlFor="username" style={{ display: "block", marginBottom: "8px", fontSize: "13px", fontWeight: 600, color: "#14181D" }}>
               Username
             </label>
             <input
+              id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -97,10 +98,11 @@ export default function AdminLogin() {
           </div>
 
           <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontSize: "13px", fontWeight: 600, color: "#14181D" }}>
+            <label htmlFor="password" style={{ display: "block", marginBottom: "8px", fontSize: "13px", fontWeight: 600, color: "#14181D" }}>
               Password
             </label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

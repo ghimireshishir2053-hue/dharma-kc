@@ -54,9 +54,11 @@ export function palikaWard(b: Body): { palika: string; ward: number } {
   return { palika: m.id, ward: int(b, "ward", 1, m.wards) };
 }
 
+const asciiDigits = (v: string) => v.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
+
 /** Any plausible phone number, local or international. */
 export function phone(b: Body, field = "phone"): string {
-  const v = text(b, field, 24);
+  const v = asciiDigits(text(b, field, 24)); // people type these in Nepali digits too
   if (!/^\+?[\d\s().-]+$/.test(v)) throw new Invalid(field);
   const digits = v.replace(/\D/g, "");
   if (digits.length < 7 || digits.length > 15) throw new Invalid(field);
@@ -73,7 +75,7 @@ export function nepaliMobile(b: Body, field = "phone"): string {
 /** Short free text that is safe to put in an SMS: no links, no extra phone numbers. */
 export function smsText(b: Body, field: string, max = 40): string {
   const v = text(b, field, max);
-  const ascii = v.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
+  const ascii = asciiDigits(v);
   if (/[:@<>\\\n]|\/\/|www|\w\.[a-z]{2,}/i.test(ascii) || ascii.replace(/[\s,.-]/g, "").match(/\d{7,}/)) throw new Invalid(field);
   return v;
 }
@@ -81,7 +83,7 @@ export function smsText(b: Body, field: string, max = 40): string {
 /** A name or place shown publicly: no links, addresses or extra phone numbers. */
 export function publicText(b: Body, field: string, max: number): string {
   const v = text(b, field, max);
-  const ascii = v.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
+  const ascii = asciiDigits(v);
   if (/[@<>\\\n]|\/\/|www\.|\.(com|net|org|info|biz|np|in|io|me|ly|co|xyz|top|shop|online|site|link|app)\b/i.test(ascii) || ascii.replace(/[\s,.-]/g, "").match(/\d{7,}/)) throw new Invalid(field);
   return v;
 }

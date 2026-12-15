@@ -1,8 +1,9 @@
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
-import { STR, useLang } from "@/lib/i18n";
-import { MUNICIPALITIES } from "@/content/municipalities";
+import { STR, formatNumber, useLang } from "@/lib/i18n";
+import { DISTRICT_POP, MUNICIPALITIES } from "@/content/municipalities";
+import { PLACE_PHOTOS } from "@/content/placePhotos";
 import type { PalikaId, Project } from "@/lib/types";
 import SectionHead from "./SectionHead";
 import PlaceImage from "./PlaceImage";
@@ -61,6 +62,8 @@ export default function LamjungMap() {
   const muni = MUNICIPALITIES.find((m) => m.id === active)!;
   const muniProjects = PROJECTS.filter((p) => p.palika === active);
   const place = places[active] ?? EMPTY_PLACE;
+  const num = (n: number) => formatNumber(n, lang);
+  const photo = PLACE_PHOTOS[place.primaryImg];
   const projectCount = (id: PalikaId) => PROJECTS.filter((p) => p.palika === id).length;
   const shortName = (m: typeof MUNICIPALITIES[number]) =>
     lang === "en"
@@ -82,7 +85,7 @@ export default function LamjungMap() {
           right={
             <div style={{ display: "flex", gap: 24 }}>
               <div>
-                <div style={{ fontSize: 28, fontWeight: 500 }} className="mono">{PROJECTS.length}</div>
+                <div style={{ fontSize: 28, fontWeight: 500 }} className="mono">{num(PROJECTS.length)}</div>
                 <div
                   className="mono"
                   style={{
@@ -94,7 +97,7 @@ export default function LamjungMap() {
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 28, fontWeight: 500 }} className="mono">8</div>
+                <div style={{ fontSize: 28, fontWeight: 500 }} className="mono">{num(MUNICIPALITIES.length)}</div>
                 <div
                   className="mono"
                   style={{
@@ -106,7 +109,7 @@ export default function LamjungMap() {
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 28, fontWeight: 500 }} className="mono">१,५५,८५२</div>
+                <div style={{ fontSize: 28, fontWeight: 500 }} className="mono">{num(DISTRICT_POP)}</div>
                 <div
                   className="mono"
                   style={{
@@ -175,7 +178,7 @@ export default function LamjungMap() {
                   >
                     {shortName(m)}
                     <span className="mono" style={{ fontSize: 11, opacity: 0.85 }}>
-                      {projectCount(m.id)}
+                      {num(projectCount(m.id))}
                     </span>
                   </button>
                 );
@@ -199,6 +202,11 @@ export default function LamjungMap() {
               <div style={{ fontSize: 13, lineHeight: 1.5, opacity: 0.9 }}>
                 {lang === "en" ? place.primaryDescEn : place.primaryDescNe}
               </div>
+              {photo && (
+                <a href={photo.source} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 11, lineHeight: 1.4, color: "rgba(255,255,255,0.75)" }}>
+                  {lang === "en" ? "Photo" : "तस्बिर"}: {photo[lang]} · {photo.by} · {photo.licence}
+                </a>
+              )}
             </div>
           </div>
 
@@ -217,10 +225,10 @@ export default function LamjungMap() {
               </h3>
 
               <div className="r-grid-muni-stats">
-                <MuniStat label={t(STR.mapPop)} value={muni.pop} />
-                <MuniStat label={t(STR.mapArea)} value={muni.area} />
-                <MuniStat label={t(STR.mapWards)} value={muni.wards} />
-                <MuniStat label={t(STR.mapProjects)} value={muniProjects.length} accent="var(--accent)" />
+                <MuniStat label={t(STR.mapPop)} value={num(muni.pop)} />
+                <MuniStat label={t(STR.mapArea)} value={`${num(muni.areaKm2)} ${lang === "en" ? "km²" : "वर्ग किमी"}`} />
+                <MuniStat label={t(STR.mapWards)} value={num(muni.wards)} />
+                <MuniStat label={t(STR.mapProjects)} value={num(muniProjects.length)} accent="var(--accent)" />
               </div>
 
             </div>
@@ -242,7 +250,7 @@ export default function LamjungMap() {
                 {place.details.map((detail, idx) => (
                   <a
                     key={idx}
-                    href={detail.infoLink}
+                    href={detail.infoLink || undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
@@ -273,17 +281,19 @@ export default function LamjungMap() {
                         className="mono"
                         style={{
                           fontSize: 11, padding: "4px 8px", borderRadius: 4,
-                          background: "var(--accent)18", color: "var(--accent)",
+                          background: "color-mix(in srgb, var(--accent) 10%, transparent)", color: "var(--accent)",
                           whiteSpace: "nowrap", flexShrink: 0,
                         }}
                       >
                         {lang === "en" ? detail.typeEn : detail.typeNe}
                       </span>
                     </div>
-                    <div style={{ fontSize: 11, opacity: 0.6, display: "flex", gap: 4 }}>
-                      <span>🔗</span>
-                      <span>{lang === "en" ? "Learn more" : "थप जानुहोस्"}</span>
-                    </div>
+                    {detail.infoLink && (
+                      <div style={{ fontSize: 11, opacity: 0.6, display: "flex", gap: 4 }}>
+                        <span>🔗</span>
+                        <span>{lang === "en" ? "Learn more" : "थप जान्नुहोस्"}</span>
+                      </div>
+                    )}
                   </a>
                 ))}
               </div>
@@ -325,7 +335,7 @@ export default function LamjungMap() {
                         color: active === m.id ? "var(--accent)" : "var(--ink-muted)",
                       }}
                     >
-                      {projectCount(m.id)}
+                      {num(projectCount(m.id))}
                     </span>
                   </button>
                 ))}

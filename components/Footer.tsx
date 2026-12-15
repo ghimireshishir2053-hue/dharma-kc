@@ -2,6 +2,7 @@
 
 import { STR, useLang, lt, BiString } from "@/lib/i18n";
 import { useSite } from "@/lib/site";
+import { todayBs } from "@/lib/bsCalendar";
 import Icon from "./Icon";
 import SocialIcon from "./SocialIcon";
 
@@ -29,12 +30,12 @@ function FooterCol({ title, items }: { title: string; items: [BiString, string][
         {items.map(([s, id], i) => (
           <li key={i}>
             <a
-              href={OWN_PAGES[id] ?? "#" + id}
+              href={OWN_PAGES[id] ?? "/#" + id}
               onClick={(e) => {
-                if (OWN_PAGES[id]) return; // navigate to its own page
+                const el = OWN_PAGES[id] ? null : document.getElementById(id);
+                if (!el) return; // it is on another page: follow the link
                 e.preventDefault();
-                const el = document.getElementById(id);
-                if (el) window.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" });
+                window.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" });
               }}
               style={{ transition: "color .15s" }}
               onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ink)")}
@@ -73,7 +74,7 @@ export default function Footer() {
               <div>
                 <div style={{ fontSize: 16, fontWeight: 600 }}>{lt(MP_DATA, "name", lang)}</div>
                 <div className="mono" style={{ fontSize: 13, color: "var(--ink-muted)" }}>
-                  {lang === "en" ? "MP · Lamjung 1" : "सांसद · लमजुङ १"}
+                  {lang === "en" ? "MP · Lamjung" : "सांसद · लमजुङ"}
                 </div>
               </div>
             </div>
@@ -97,10 +98,10 @@ export default function Footer() {
                 <Icon name="pin" size={14} /> {t(STR.footerAddress)}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Icon name="mail" size={14} /> {MP_DATA.email}
+                <Icon name="mail" size={14} /> <a href={`mailto:${MP_DATA.email}`}>{MP_DATA.email}</a>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Icon name="phone" size={14} /> {MP_DATA.phone}
+                <Icon name="phone" size={14} /> <a href={`tel:${MP_DATA.phone.replace(/[^+\d]/g, "")}`}>{MP_DATA.phone}</a>
               </div>
             </div>
 
@@ -181,7 +182,7 @@ export default function Footer() {
           }}
         >
           <span>{t(STR.footerDisclaimer)}</span>
-          <span>© 2082 · {lt(MP_DATA, "name", lang)}</span>
+          <span suppressHydrationWarning>© {todayBs().year} · {lt(MP_DATA, "name", lang)}</span>
         </div>
       </div>
     </footer>

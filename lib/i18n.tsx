@@ -47,6 +47,14 @@ export function useLang() {
 export type BiString = { ne: string; en: string };
 export type BiArr = { ne: string[]; en: string[] };
 
+/**
+ * 155852 → "155,852" or "१,५५,८५२". Digits are converted by hand because many
+ * browsers have no Nepali number data and would show Western digits instead.
+ */
+export function formatNumber(n: number, lang: Lang): string {
+  return lang === "en" ? n.toLocaleString("en-US") : n.toLocaleString("en-IN").replace(/[0-9]/g, (d) => "०१२३४५६७८९"[+d]);
+}
+
 /** Pull a bilingual field stored as `<base>Ne` / `<base>En`. */
 export function lt<T extends Record<string, any>>(obj: T | undefined | null, base: string, lang: Lang): string {
   if (!obj) return "";
@@ -77,7 +85,7 @@ export const STR: Record<string, BiString> = {
   calEventsOn:    { ne: "का कार्यक्रमहरू", en: "Events on" },
   navContact:     { ne: "सम्पर्क",        en: "Contact" },
 
-  heroKicker:  { ne: "सांसद, प्रतिनिधि सभा · लमजुङ १", en: "Member of Parliament, HoR · Lamjung 1" },
+  heroKicker:  { ne: "सांसद, प्रतिनिधि सभा · लमजुङ", en: "Member of Parliament, HoR · Lamjung" },
   heroCTA1:    { ne: "गुनासो दर्ता गर्नुहोस्",          en: "File a grievance" },
   heroCTA2:    { ne: "दृष्टिकोण हेर्नुहोस्",            en: "See the vision" },
   heroScroll:  { ne: "तल स्क्रोल गर्नुहोस्",           en: "Scroll" },

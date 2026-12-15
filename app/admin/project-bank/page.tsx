@@ -141,7 +141,7 @@ function ProjectBankContent() {
                   </span>
                 </div>
                 <div style={{ fontSize: "16px", fontWeight: 600, color: "#14181D", marginBottom: "6px" }}>{row.title}</div>
-                <div style={{ fontSize: "13.5px", color: "#454B52", marginBottom: "8px", lineHeight: 1.5 }}>{row.message}</div>
+                <div style={{ fontSize: "13.5px", color: "#454B52", marginBottom: "8px", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{row.message}</div>
                 <div style={{ fontSize: "12.5px", color: "#6B7280", marginBottom: "6px", display: "flex", flexWrap: "wrap", gap: "4px 14px" }}>
                   {row.budget && <span>💰 {row.budget}</span>}
                   {row.beneficiaries !== null && <span>👥 {row.beneficiaries.toLocaleString()} beneficiaries</span>}

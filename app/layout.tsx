@@ -50,7 +50,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "माननीय धर्मराज के.सी. — सांसद, लमजुङ",
   description:
-    "Official portal of Hon. Dharma Raj K.C., Member of Parliament, Lamjung-1, House of Representatives, Nepal.",
+    "Official portal of Hon. Dharma Raj K.C., Member of Parliament, Lamjung, House of Representatives, Nepal.",
 };
 
 export const viewport: Viewport = {
@@ -71,6 +71,7 @@ export default async function RootLayout({
   return (
     <html
       lang="ne"
+      data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${notoDeva.variable} ${notoDevaSerif.variable} ${jetbrains.variable} ${fraunces.variable}`}
     >
       <body>

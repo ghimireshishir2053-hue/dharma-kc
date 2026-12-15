@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ProtectedAdminLayout } from "@/components/admin/ProtectedLayout";
+import { deleteRecord, saveError } from "@/lib/admin/messages";
 import { CATEGORIES, STATUS } from "@/content/categories";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import type { StatusId } from "@/lib/types";
@@ -79,6 +80,7 @@ function ProjectsContent() {
     setEditingRefId(null);
     setError(null);
     setEditing(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const handleEdit = (row: ProjectRow) => {
@@ -92,6 +94,7 @@ function ProjectsContent() {
     setEditingRefId(row.refId);
     setError(null);
     setEditing(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const handleSave = async () => {
@@ -114,33 +117,24 @@ function ProjectsContent() {
         setEditing(false);
         loadProjects();
       } else {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error || "Save failed");
+        setError(await saveError(res));
       }
     } catch (err) {
       console.error("Error saving project:", err);
-      setError("Save failed");
+      setError(await saveError(null));
     }
   };
 
   const handleDelete = async (refId: string) => {
     if (!window.confirm("Delete this project? This cannot be undone.")) return;
-    try {
-      const res = await fetch(`/admin/api/projects?refId=${encodeURIComponent(refId)}`, {
-        method: "DELETE",
-        headers: JSON_HEADERS,
-      });
-      if (res.ok) loadProjects();
-    } catch (err) {
-      console.error("Error deleting project:", err);
-    }
+    if (await deleteRecord(`/admin/api/projects?refId=${encodeURIComponent(refId)}`)) loadProjects();
   };
 
   if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
         <h1 style={{ fontSize: "28px", margin: 0 }}>🏗️ Manage Projects ({rows.length})</h1>
         <button
           onClick={handleAddNew}
@@ -211,7 +205,7 @@ function ProjectsContent() {
           )}
 
           <div style={{ display: "grid", gap: "20px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "15px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "15px" }}>
               <Field label="Category">
                 <select value={formData.cat} onChange={(e) => setFormData({ ...formData, cat: e.target.value })} style={inputStyle}>
                   <option value="">Select category</option>

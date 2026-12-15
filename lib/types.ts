@@ -36,8 +36,8 @@ export type Municipality = {
   type: string;
   typeEn: string;
   hq?: boolean;
-  pop: string;
-  area: string;
+  pop: number;
+  areaKm2: number;
   wards: number;
 };
 

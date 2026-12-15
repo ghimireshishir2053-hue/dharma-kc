@@ -1,44 +1,23 @@
 "use client";
 
-import { CSSProperties, ReactNode, useState } from "react";
-import { STR, useLang, lt } from "@/lib/i18n";
+import { useState } from "react";
+import { BiString, STR, useLang, lt } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { CATEGORIES } from "@/content/categories";
 import FormError from "./FormError";
+import { BringIntoView, Field, WardInput } from "./FormField";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
 import type { Grievance as GrievanceEntry } from "@/lib/types";
 
-function Field({ label, children, style, optional }: { label: ReactNode; children: ReactNode; style?: CSSProperties; optional?: boolean }) {
-  const { t } = useLang();
-  return (
-    <label style={{ display: "block", ...style }}>
-      <div
-        className="mono"
-        style={{
-          fontSize: 13, color: "var(--ink-muted)",
-          letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6,
-          display: "flex", alignItems: "baseline", gap: 8,
-        }}
-      >
-        <span>{label}</span>
-        {optional && (
-          <span
-            style={{
-              textTransform: "none", letterSpacing: 0, fontSize: 11,
-              fontStyle: "italic", fontWeight: 400, color: "var(--ink-faint)",
-            }}
-          >
-            {t(STR.optional)}
-          </span>
-        )}
-      </div>
-      {children}
-    </label>
-  );
-}
+type TrackProblem = "notFound" | "busy" | "failed";
+type TrackResult = GrievanceEntry | { problem: TrackProblem } | null;
 
-type TrackResult = GrievanceEntry | { notFound: true } | null;
+const TRACK_TEXT: Record<TrackProblem, BiString> = {
+  notFound: { en: "No record found for this reference ID.", ne: "यो सन्दर्भ नम्बरको कुनै रेकर्ड फेला परेन।" },
+  busy: { en: "Too many lookups from your connection. Please try again in a few minutes.", ne: "धेरै पटक खोजियो। कृपया केही मिनेटपछि फेरि प्रयास गर्नुहोस्।" },
+  failed: { en: "We couldn't check this right now. Please try again in a moment.", ne: "अहिले जाँच गर्न सकिएन। कृपया केही समयपछि फेरि प्रयास गर्नुहोस्।" },
+};
 
 export default function Grievance() {
   const { lang, t } = useLang();
@@ -75,7 +54,8 @@ export default function Grievance() {
     }
   };
 
-  const track = async () => {
+  const track = async (e: React.FormEvent) => {
+    e.preventDefault();
     const id = trackId.trim();
     if (!id) return;
     setTracking(true);
@@ -84,10 +64,10 @@ export default function Grievance() {
       if (res.ok) {
         setTrackResult(await res.json());
       } else {
-        setTrackResult({ notFound: true });
+        setTrackResult({ problem: res.status === 404 || res.status === 400 ? "notFound" : res.status === 429 ? "busy" : "failed" });
       }
     } catch {
-      setTrackResult({ notFound: true });
+      setTrackResult({ problem: "failed" });
     } finally {
       setTracking(false);
     }
@@ -114,6 +94,7 @@ export default function Grievance() {
           <div className="card" style={{ padding: 32, position: "relative" }}>
             {submitted ? (
               <div style={{ padding: "40px 20px", textAlign: "center" }}>
+                <BringIntoView />
                 <div
                   style={{
                     width: 56, height: 56, borderRadius: "50%",
@@ -182,17 +163,10 @@ export default function Grievance() {
                     </select>
                   </Field>
                   <Field label={t(STR.grWard)}>
-                    <input
-                      required
-                      type="number"
-                      min="1"
-                      max="13"
-                      value={form.ward}
-                      onChange={(e) => setForm({ ...form, ward: e.target.value })}
-                    />
+                    <WardInput palika={form.palika} value={form.ward} onChange={(ward) => setForm({ ...form, ward })} />
                   </Field>
                 </div>
-                <Field label={t(STR.grCategory)} style={{ marginBottom: 16 }}>
+                <Field group label={t(STR.grCategory)} style={{ marginBottom: 16 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {CATEGORIES.map((c) => {
                       const active = form.cat === c.id;
@@ -241,17 +215,18 @@ export default function Grievance() {
               <div className="eyebrow" style={{ marginBottom: 14 }}>
                 {t(STR.grTrack)}
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <form onSubmit={track} style={{ display: "flex", gap: 8 }}>
                 <input
+                  aria-label={t(STR.grTrack)}
                   value={trackId}
                   onChange={(e) => setTrackId(e.target.value)}
                   placeholder={t(STR.grTrackPlaceholder)}
                   style={{ fontFamily: "var(--f-mono)" }}
                 />
-                <button onClick={track} className="btn btn-primary" style={{ flexShrink: 0 }}>
+                <button type="submit" disabled={tracking} aria-label={t(STR.grTrack)} className="btn btn-primary" style={{ flexShrink: 0 }}>
                   <Icon name="search" size={14} />
                 </button>
-              </div>
+              </form>
               {trackResult && (
                 <div
                   style={{
@@ -259,12 +234,8 @@ export default function Grievance() {
                     borderRadius: 8, fontSize: 13,
                   }}
                 >
-                  {"notFound" in trackResult ? (
-                    <span style={{ color: "var(--ink-muted)" }}>
-                      {lang === "en"
-                        ? "No record found for this reference ID."
-                        : "यो सन्दर्भ नम्बरको कुनै रेकर्ड फेला परेन।"}
-                    </span>
+                  {"problem" in trackResult ? (
+                    <span role="status" style={{ color: "var(--ink-muted)" }}>{t(TRACK_TEXT[trackResult.problem])}</span>
                   ) : (
                     <>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>

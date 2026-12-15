@@ -11,9 +11,9 @@ const MONTH_KEYS = [
 export const WEEKDAYS_NE = ["आइत", "सोम", "मंगल", "बुध", "बिहि", "शुक्र", "शनि"];
 export const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+/** Today's date in Nepal, wherever the server or the visitor is. */
 export function todayBs(): BsYMD {
-  const d = new NepaliDate();
-  return { year: d.getYear(), month: d.getMonth(), date: d.getDate() };
+  return adToBs(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" }));
 }
 
 export function adToBs(iso: string): BsYMD {
