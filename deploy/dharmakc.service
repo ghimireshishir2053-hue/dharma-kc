@@ -1,0 +1,37 @@
+[Unit]
+Description=Dharma KC website and admin portal (Next.js)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=dharmakc
+Group=dharmakc
+WorkingDirectory=/opt/dharmakc/app
+EnvironmentFile=/etc/dharmakc.env
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+# Loopback only: visitors must come through Caddy.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3400
+Restart=always
+RestartSec=3
+MemoryMax=1G
+TasksMax=256
+
+NoNewPrivileges=true
+ProtectSystem=strict
+# Next.js rewrites cached pages here when content is edited.
+ReadWritePaths=/opt/dharmakc/app/.next
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

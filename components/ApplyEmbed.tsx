@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { CALL_FOR_EXPERTS as C } from "@/content/callForExperts";
+import { useSite } from "@/lib/site";
 import Icon from "./Icon";
 
 export default function ApplyEmbed() {
+  const { experts: C, mp } = useSite();
   const { lang } = useLang();
   const hasForm = Boolean(C.formEmbedUrl && !C.formEmbedUrl.startsWith("["));
 
@@ -107,11 +108,11 @@ export default function ApplyEmbed() {
                 : "Google फारम यहाँ छिट्टै उपलब्ध हुनेछ। कृपया केही बेरपछि फेरि हेर्नुहोस्, वा प्रश्नको लागि सांसद कार्यालयमा सम्पर्क गर्नुहोस्।"}
             </p>
             <a
-              href="mailto:office@dharmakc.np"
+              href={`mailto:${mp.email}`}
               className="btn btn-ghost"
               style={{ fontSize: 14 }}
             >
-              <Icon name="mail" size={14} /> office@dharmakc.np
+              <Icon name="mail" size={14} /> {mp.email}
             </a>
           </div>
         )}

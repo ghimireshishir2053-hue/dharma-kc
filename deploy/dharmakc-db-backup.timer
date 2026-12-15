@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily backup of the Dharma KC database
+
+[Timer]
+OnCalendar=*-*-* 02:40:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

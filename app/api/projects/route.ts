@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { logError } from "@/lib/security/request";
 import { relativeTimeNe, relativeTimeEn } from "@/lib/relativeTime";
 
 // Public read of admin-entered projects only — no fallback to placeholder
 // content. If the database is unreachable, fail open to an empty list
 // (logged server-side) rather than breaking the homepage section.
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const rows = await prisma.project.findMany({ orderBy: { updatedAt: "desc" } });
@@ -31,7 +34,7 @@ export async function GET() {
     }));
     return NextResponse.json(projects);
   } catch (err) {
-    console.error("[projects] GET error:", err);
+    logError("projects", err);
     return NextResponse.json([]);
   }
 }

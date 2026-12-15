@@ -15,10 +15,6 @@ type Stats = {
   krishiBank: { total: number };
 };
 
-function authHeaders() {
-  return { Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}` };
-}
-
 function StatCard({ href, icon, label, value, badge }: { href: string; icon: string; label: string; value: string | number; badge?: number }) {
   return (
     <Link href={href} style={{ textDecoration: "none" }}>
@@ -45,7 +41,7 @@ function DashboardContent() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/admin/api/stats", { headers: authHeaders() })
+    fetch("/admin/api/stats")
       .then((res) => (res.ok ? res.json() : null))
       .then(setStats)
       .finally(() => setLoading(false));

@@ -26,12 +26,7 @@ interface Place {
 
 const emptyDetail: PlaceDetail = { placeNe: "", placeEn: "", descNe: "", descEn: "", typeNe: "", typeEn: "", infoLink: "", img: "" };
 
-function authHeaders() {
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}`,
-  };
-}
+const JSON_HEADERS = { "Content-Type": "application/json" };
 
 function PlacesContent() {
   const [selectedMuni, setSelectedMuni] = useState(MUNICIPALITIES[0].id);
@@ -49,7 +44,7 @@ function PlacesContent() {
   const loadPlace = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`/admin/api/places/${selectedMuni}`, { headers: authHeaders() });
+      const response = await fetch(`/admin/api/places/${selectedMuni}`);
       if (response.ok) setPlace(await response.json());
     } catch (error) {
       console.error("Error loading place:", error);
@@ -63,7 +58,7 @@ function PlacesContent() {
     try {
       const response = await fetch(`/admin/api/places/${selectedMuni}`, {
         method: "PUT",
-        headers: authHeaders(),
+        headers: JSON_HEADERS,
         body: JSON.stringify(place),
       });
       if (response.ok) {
@@ -177,7 +172,7 @@ function PlacesContent() {
                   </button>
                 )}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "10px" }}>
                 <input disabled={!editing} value={detail.placeEn} onChange={(e) => { const d = [...place.details]; d[idx].placeEn = e.target.value; setPlace({ ...place, details: d }); }} placeholder="Name (English)" style={inputStyle(!editing)} />
                 <input disabled={!editing} value={detail.placeNe} onChange={(e) => { const d = [...place.details]; d[idx].placeNe = e.target.value; setPlace({ ...place, details: d }); }} placeholder="Name (Nepali)" style={inputStyle(!editing)} />
                 <input disabled={!editing} value={detail.typeEn} onChange={(e) => { const d = [...place.details]; d[idx].typeEn = e.target.value; setPlace({ ...place, details: d }); }} placeholder="Category (English), e.g. Trekking" style={inputStyle(!editing)} />

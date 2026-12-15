@@ -1,0 +1,19 @@
+# Dharma KC website and admin portal: Next.js on 127.0.0.1:3400, run by dharmakc.service.
+dharmakc.com {
+	encode zstd gzip
+	header -Server
+	request_body {
+		max_size 128KB
+	}
+	reverse_proxy 127.0.0.1:3400 {
+		# The app rate-limits by this header, so it must always be set here and
+		# never taken from the visitor.
+		header_up X-Real-IP {remote_host}
+		# The site has no WebSockets.
+		header_up -Upgrade
+	}
+}
+
+www.dharmakc.com {
+	redir https://dharmakc.com{uri} permanent
+}

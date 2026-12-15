@@ -15,7 +15,6 @@ type MemberRow = {
   palika: string;
   interest: string;
   message: string | null;
-  cv: string | null;
   status: "new" | "contacted" | "archived";
   createdAt: string;
 };
@@ -28,16 +27,13 @@ const STATUS_META: Record<MemberRow["status"], { label: string; bg: string; colo
 
 const STATUSES: MemberRow["status"][] = ["new", "contacted", "archived"];
 
-function authHeaders() {
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}`,
-  };
-}
+const PAGE_SIZE = 200; // matches lib/admin/query.ts
+const JSON_HEADERS = { "Content-Type": "application/json" };
 
 function DiasporaContent() {
   const [rows, setRows] = useState<MemberRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [more, setMore] = useState(false);
   const [filter, setFilter] = useState<"all" | MemberRow["status"]>("all");
 
   useEffect(() => { load(); }, []);
@@ -45,8 +41,12 @@ function DiasporaContent() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/admin/api/diaspora", { headers: authHeaders() });
-      if (res.ok) setRows(await res.json());
+      const res = await fetch("/admin/api/diaspora");
+      if (res.ok) {
+        const data = await res.json();
+        setRows(data);
+        setMore(data.length === PAGE_SIZE);
+      }
     } catch (err) {
       console.error("Error loading diaspora members:", err);
     } finally {
@@ -57,11 +57,28 @@ function DiasporaContent() {
   const setStatus = async (refId: string, status: MemberRow["status"]) => {
     setRows((prev) => prev.map((r) => (r.refId === refId ? { ...r, status } : r)));
     try {
-      await fetch("/admin/api/diaspora", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ refId, status }) });
+      const res = await fetch("/admin/api/diaspora", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ refId, status }) });
+      if (!res.ok) load();
     } catch (err) {
       console.error("Error updating member:", err);
       load();
     }
+  };
+
+  const loadOlder = async () => {
+    const last = rows[rows.length - 1];
+    const res = await fetch(`/admin/api/diaspora?before=${encodeURIComponent(last.createdAt)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    setRows((prev) => [...prev, ...data]);
+    setMore(data.length === PAGE_SIZE);
+  };
+
+  const remove = async (refId: string) => {
+    if (!window.confirm(`Permanently delete ${refId}? This cannot be undone.`)) return;
+    const res = await fetch(`/admin/api/diaspora?refId=${encodeURIComponent(refId)}`, { method: "DELETE" });
+    if (res.ok) setRows((prev) => prev.filter((r) => r.refId !== refId));
+    else window.alert("Could not delete this record. Please try again.");
   };
 
   const visible = filter === "all" ? rows : rows.filter((r) => r.status === filter);
@@ -124,7 +141,6 @@ function DiasporaContent() {
                 )}
                 <div style={{ fontSize: "12.5px", color: "#6B7280", marginBottom: "14px" }}>
                   📞 {row.phone}
-                  {row.cv && <> &nbsp;·&nbsp; 📎 {row.cv}</>}
                   &nbsp;·&nbsp; {new Date(row.createdAt).toLocaleDateString()}
                 </div>
                 <div style={{ display: "flex", gap: "8px" }}>
@@ -144,11 +160,19 @@ function DiasporaContent() {
                       Mark {STATUS_META[s].label}
                     </button>
                   ))}
+                  <button onClick={() => remove(row.refId)} style={{ marginLeft: "auto", background: "none", border: "none", color: "#B23A3A", cursor: "pointer", fontSize: "12.5px" }}>
+                    Delete
+                  </button>
                 </div>
               </div>
             );
           })}
         </div>
+      )}
+      {more && (
+        <button onClick={loadOlder} style={{ marginTop: "16px", padding: "10px 18px", borderRadius: "8px", border: "1px solid #E1E7EC", background: "white", cursor: "pointer", fontSize: "13px" }}>
+          Load older
+        </button>
       )}
     </div>
   );

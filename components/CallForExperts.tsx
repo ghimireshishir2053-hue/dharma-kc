@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { CALL_FOR_EXPERTS as C } from "@/content/callForExperts";
+import { useSite } from "@/lib/site";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
 
 export default function CallForExperts() {
+  const { experts: C, showExperts } = useSite();
   const { lang } = useLang();
   const E = (s: { ne: string; en: string }) => (lang === "en" ? s.en : s.ne);
+
+  if (!showExperts) return null;
 
   return (
     <section

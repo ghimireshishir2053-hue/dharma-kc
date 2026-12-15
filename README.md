@@ -14,62 +14,62 @@ Official portal for **Hon. Dharma Raj K.C.**, Member of Parliament, Lamjung-1, H
 
 ```bash
 npm install
+cp .env.example .env.local        # then set DATABASE_URL (Postgres)
+npx prisma migrate deploy         # create the tables
+npx prisma db seed                # places and videos
+npm run admin -- set <username>   # create a portal login (asks for a password)
 npm run dev
 ```
 
-Dev server runs at http://localhost:3000.
+The scripts other than `npm run dev` read `DATABASE_URL` from the environment or
+from `.env`.
 
 ## Project layout
 
 ```
-app/            Next.js App Router pages, layout, API routes
+app/            Pages, public API routes (app/api), admin portal (app/admin)
 components/     Section components (Hero, ProjectTracker, LamjungMap, ...)
-content/       Typed NE/EN data (mp, priorities, projects, municipalities, ...)
-lib/            i18n provider, shared types
-public/         Static assets (MP portrait, icons)
+content/        Fixed NE/EN lists, plus the defaults for editable text
+lib/security/   Validation, rate limiting and request checks
+lib/admin/      Admin sessions, passwords and the endpoint wrapper
+prisma/         Database schema, migrations and seed
+deploy/         systemd and Caddy files for the production server
 ```
 
-## Editing copy
+## Admin portal
 
-Bilingual strings live in `lib/i18n.tsx` (`STR`) and content modules under `content/`.
-Update the `.ne` / `.en` / `...Ne` / `...En` fields and the site picks them up via the language toggle.
+`/admin` manages the same database the public site reads: site content (MP
+profile, contact details, call for experts), events, projects, videos, places,
+and the grievance, project, diaspora and Krishi Bank submissions.
 
-Placeholders left for the client to fill in:
+There is no default login. Accounts are created on the server with
+`npm run admin -- set <username>`; `remove <username>` and `list` also work.
+Sessions are stored server-side, last 8 hours, and end on logout or password
+change. Sign-ins and changes are recorded under Account & activity.
 
-- `content/callForExperts.ts` → `deadlineValue` and `ctaHref`
+Every admin endpoint is wrapped in `adminRoute` (`lib/admin/handler.ts`), which
+checks the session before any handler code runs. Use it for new endpoints.
 
-## Krishi Bank — buyer SMS notifications
+## Public forms
 
-`/krishi-bank` is backed by a real Postgres database (via Prisma) and Sparrow
-SMS: when a farmer submits a listing, every buyer registered with matching
-produce interest is texted immediately with the farmer's phone number.
-Neither piece is configured out of the box — copy `.env.example` to
-`.env.local` and fill in:
+Forms accept small same-site JSON only, validate every field, and are limited to
+8 submissions an hour per visitor. The limiter trusts `X-Real-IP`, so the app
+must only be reachable through a proxy that sets that header.
 
-- `DATABASE_URL` — any Postgres connection string (Vercel Postgres, Neon,
-  Supabase all work). After setting it, run `npx prisma migrate dev --name init`
-  once to create the tables (also add the same var to the Vercel project's
-  Environment Variables for production).
-- `SPARROW_SMS_TOKEN` / `SPARROW_SMS_FROM` — from a [Sparrow SMS](https://sparrowsms.com)
-  account (Nepal SMS gateway). Without these set, submissions still save to
-  the database — the SMS send is skipped and logged to the server console
-  instead of failing.
+Forms don't accept files yet.
 
-Matching is by produce type only (exact match, including "Other" matching
-"Other" — the free-text product name isn't compared). Notification attempts
-are logged in the `Notification` table (`prisma/schema.prisma`) for auditing.
+## Krishi Bank
 
-## Project Tracker ("Sectors") — admin-entered only
+Sellers and buyers are listed publicly with their phone number as soon as they
+submit the form, which requires them to agree to that. The office can hide or
+remove any entry in the portal (`isPublic`). `GET /api/krishi-bank` returns the
+public entries only, without reference IDs, and is rate limited.
 
-The homepage's "Sectors" section and the Lamjung map's per-palika project
-counts both read live from the same `DATABASE_URL` Postgres database (see
-above) via `/api/projects` — there is no placeholder/demo data anymore. The
-section shows real zeros until an admin adds a project at `/admin/projects`
-(default login `admin` / `admin123`, override via `ADMIN_USERNAME` /
-`ADMIN_PASSWORD` env vars — change these before going live). Category,
-palika, and status are constrained to the existing fixed lists in
-`content/categories.ts` / `content/municipalities.ts`, both in the admin
-form's dropdowns and re-validated server-side, so the public tracker can
-never receive a value it doesn't know how to render. "Latest update" time
-(e.g. "3 days ago") is computed from the real last-edited timestamp, not
-typed in by hand.
+A farmer's listing is texted to buyers registered for the same produce, but only
+buyers the office has approved in the portal. SMS stays off until
+`SPARROW_SMS_TOKEN` and `SPARROW_SMS_FROM` are set, and `SMS_DAILY_CAP` limits
+the total per day.
+
+## Editing other copy
+
+Interface strings live in `lib/i18n.tsx` (`STR`), with `.ne` and `.en` versions.

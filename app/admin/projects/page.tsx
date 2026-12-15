@@ -58,17 +58,14 @@ function ProjectsContent() {
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState(emptyForm);
 
-  const authHeaders = () => ({
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}`,
-  });
+  const JSON_HEADERS = { "Content-Type": "application/json" };
 
   useEffect(() => { loadProjects(); }, []);
 
   const loadProjects = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/admin/api/projects", { headers: authHeaders() });
+      const res = await fetch("/admin/api/projects");
       if (res.ok) setRows(await res.json());
     } catch (err) {
       console.error("Error loading projects:", err);
@@ -108,7 +105,7 @@ function ProjectsContent() {
     try {
       const res = await fetch("/admin/api/projects", {
         method: editingRefId ? "PUT" : "POST",
-        headers: authHeaders(),
+        headers: JSON_HEADERS,
         body: JSON.stringify(body),
       });
       if (res.ok) {
@@ -131,7 +128,7 @@ function ProjectsContent() {
     try {
       const res = await fetch(`/admin/api/projects?refId=${encodeURIComponent(refId)}`, {
         method: "DELETE",
-        headers: authHeaders(),
+        headers: JSON_HEADERS,
       });
       if (res.ok) loadProjects();
     } catch (err) {
@@ -235,7 +232,7 @@ function ProjectsContent() {
               </Field>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
               <Field label="Title (English)">
                 <input value={formData.titleEn} onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })} placeholder="e.g. Dordi Khola Small Hydro, Phase 2" style={inputStyle} />
               </Field>
@@ -248,7 +245,7 @@ function ProjectsContent() {
               <input type="number" min="0" max="100" value={formData.progress} onChange={(e) => setFormData({ ...formData, progress: e.target.value })} placeholder="e.g. 64" style={{ ...inputStyle, maxWidth: 160 }} />
             </Field>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
               <Field label="Budget (English)">
                 <input value={formData.budgetEn} onChange={(e) => setFormData({ ...formData, budgetEn: e.target.value })} placeholder="e.g. NPR 50 lakh" style={inputStyle} />
               </Field>
@@ -269,7 +266,7 @@ function ProjectsContent() {
               </Field>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
               <Field label="Latest update (English)">
                 <textarea rows={3} value={formData.updateEn} onChange={(e) => setFormData({ ...formData, updateEn: e.target.value })} placeholder="What happened most recently on this project" style={{ ...inputStyle, resize: "vertical" }} />
               </Field>
@@ -278,7 +275,7 @@ function ProjectsContent() {
               </Field>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
               <Field label="Tags (English, comma separated)">
                 <input value={formData.tagsEn} onChange={(e) => setFormData({ ...formData, tagsEn: e.target.value })} placeholder="e.g. Turbine, Penstock, Q3 2082" style={inputStyle} />
               </Field>

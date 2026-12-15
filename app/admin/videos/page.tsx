@@ -32,12 +32,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function authHeaders() {
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}`,
-  };
-}
+const JSON_HEADERS = { "Content-Type": "application/json" };
 
 function VideosContent() {
   const [rows, setRows] = useState<VideoRow[]>([]);
@@ -53,7 +48,7 @@ function VideosContent() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/admin/api/videos", { headers: authHeaders() });
+      const res = await fetch("/admin/api/videos");
       if (res.ok) setRows(await res.json());
     } catch (err) {
       console.error("Error loading videos:", err);
@@ -84,7 +79,7 @@ function VideosContent() {
     try {
       const res = await fetch("/admin/api/videos", {
         method: editingRefId ? "PUT" : "POST",
-        headers: authHeaders(),
+        headers: JSON_HEADERS,
         body: JSON.stringify(editingRefId ? { ...formData, refId: editingRefId } : formData),
       });
       if (res.ok) {
@@ -105,7 +100,7 @@ function VideosContent() {
   const handleDelete = async (refId: string) => {
     if (!window.confirm("Delete this video?")) return;
     try {
-      const res = await fetch(`/admin/api/videos?refId=${encodeURIComponent(refId)}`, { method: "DELETE", headers: authHeaders() });
+      const res = await fetch(`/admin/api/videos?refId=${encodeURIComponent(refId)}`, { method: "DELETE" });
       if (res.ok) load();
     } catch (err) {
       console.error("Error deleting video:", err);
@@ -176,7 +171,7 @@ function VideosContent() {
           )}
 
           <div style={{ display: "grid", gap: "20px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "15px" }}>
               <Field label="Title (English)">
                 <input value={formData.titleEn} onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })} placeholder="e.g. Hard Talk: campaigning in Lamjung" style={inputStyle} />
               </Field>
@@ -185,7 +180,7 @@ function VideosContent() {
               </Field>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "15px" }}>
               <Field label="Platform">
                 <select value={formData.platform} onChange={(e) => setFormData({ ...formData, platform: e.target.value })} style={inputStyle}>
                   <option value="YouTube">YouTube</option>

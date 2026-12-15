@@ -6,6 +6,7 @@ import { STR, useLang } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { COLLAB_INTERESTS } from "@/content/collabInterests";
 import type { CollabInterestId } from "@/lib/types";
+import FormError from "./FormError";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
 
@@ -43,27 +44,30 @@ const emptyForm = { name: "", phone: "", sector: "", country: "", palika: "", in
 export default function DiasporaLamjung() {
   const { lang, t } = useLang();
   const [form, setForm] = useState(emptyForm);
-  const [cv, setCv] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
     try {
       const res = await fetch("/api/diaspora", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // CV upload is a future step; we pass its filename for now.
-        body: JSON.stringify({ ...form, cv: cv?.name ?? "" }),
+        body: JSON.stringify(form),
       });
       if (res.ok) {
         const data: { id: string } = await res.json();
         setSubmitted(data.id);
         setForm(emptyForm);
-        setCv(null);
-        setTimeout(() => setSubmitted(null), 9000);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "server_error");
       }
+    } catch {
+      setError("network_error");
     } finally {
       setSubmitting(false);
     }
@@ -155,44 +159,7 @@ export default function DiasporaLamjung() {
                     placeholder={t(STR.dlMessagePh)}
                   />
                 </Field>
-                <Field label={t(STR.dlCv)} optional style={{ marginBottom: 20 }}>
-                  {cv ? (
-                    <div
-                      style={{
-                        display: "flex", alignItems: "center", gap: 10,
-                        padding: "10px 12px", background: "var(--surface-2)",
-                        border: "1px solid var(--line)", borderRadius: 8,
-                      }}
-                    >
-                      <Icon name="check" size={15} />
-                      <span style={{ flex: 1, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {cv.name}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setCv(null)}
-                        className="mono"
-                        style={{
-                          background: "none", border: "none", cursor: "pointer",
-                          color: "var(--ink-muted)", fontSize: 12,
-                          letterSpacing: "0.06em", textTransform: "uppercase",
-                        }}
-                      >
-                        {t(STR.grAttachRemove)}
-                      </button>
-                    </div>
-                  ) : (
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                      onChange={(e) => setCv(e.target.files?.[0] ?? null)}
-                      style={{ fontSize: 14 }}
-                    />
-                  )}
-                  <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 6, textTransform: "none", letterSpacing: 0 }}>
-                    {t(STR.dlCvHint)}
-                  </div>
-                </Field>
+                <FormError code={error} />
                 <button type="submit" disabled={submitting || !form.interest} className="btn btn-primary">
                   {t(STR.dlSubmit)} <Icon name="arrow-right" size={14} />
                 </button>

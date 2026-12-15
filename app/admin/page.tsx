@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  server_not_configured: "Admin login isn't configured on this server yet.",
+  rate_limited: "Too many attempts. Please wait 15 minutes and try again.",
+  server_error: "The server can't sign you in right now. Please try again shortly.",
   invalid_credentials: "Incorrect username or password.",
   missing_fields: "Enter both a username and password.",
 };
@@ -34,7 +35,6 @@ export default function AdminLogin() {
         throw new Error(ERROR_MESSAGES[data.error] || "Login failed");
       }
 
-      localStorage.setItem("admin_token", data.token);
       router.push("/admin/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");

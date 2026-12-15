@@ -4,6 +4,7 @@ import { CSSProperties, ReactNode, useState } from "react";
 import { STR, useLang, lt } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { CATEGORIES } from "@/content/categories";
+import FormError from "./FormError";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
 import type { Grievance as GrievanceEntry } from "@/lib/types";
@@ -42,7 +43,7 @@ type TrackResult = GrievanceEntry | { notFound: true } | null;
 export default function Grievance() {
   const { lang, t } = useLang();
   const [form, setForm] = useState({ name: "", phone: "", palika: "", ward: "", cat: "", msg: "" });
-  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [trackId, setTrackId] = useState("");
   const [trackResult, setTrackResult] = useState<TrackResult>(null);
@@ -52,20 +53,23 @@ export default function Grievance() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
     try {
       const res = await fetch("/api/grievance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Attachment is optional; we pass its filename for now (file upload is a future step).
-        body: JSON.stringify({ ...form, attachment: file?.name ?? "" }),
+        body: JSON.stringify(form),
       });
       if (res.ok) {
         const data: { id: string } = await res.json();
         setSubmitted(data.id);
         setForm({ name: "", phone: "", palika: "", ward: "", cat: "", msg: "" });
-        setFile(null);
-        setTimeout(() => setSubmitted(null), 8000);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "server_error");
       }
+    } catch {
+      setError("network_error");
     } finally {
       setSubmitting(false);
     }
@@ -224,44 +228,7 @@ export default function Grievance() {
                     }
                   />
                 </Field>
-                <Field label={t(STR.grAttach)} optional style={{ marginBottom: 20 }}>
-                  {file ? (
-                    <div
-                      style={{
-                        display: "flex", alignItems: "center", gap: 10,
-                        padding: "10px 12px", background: "var(--surface-2)",
-                        border: "1px solid var(--line)", borderRadius: 8,
-                      }}
-                    >
-                      <Icon name="check" size={15} />
-                      <span style={{ flex: 1, fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {file.name}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setFile(null)}
-                        className="mono"
-                        style={{
-                          background: "none", border: "none", cursor: "pointer",
-                          color: "var(--ink-muted)", fontSize: 12,
-                          letterSpacing: "0.06em", textTransform: "uppercase",
-                        }}
-                      >
-                        {t(STR.grAttachRemove)}
-                      </button>
-                    </div>
-                  ) : (
-                    <input
-                      type="file"
-                      accept="image/*,application/pdf"
-                      onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                      style={{ fontSize: 14 }}
-                    />
-                  )}
-                  <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 6, textTransform: "none", letterSpacing: 0 }}>
-                    {t(STR.grAttachHint)}
-                  </div>
-                </Field>
+                <FormError code={error} />
                 <button type="submit" disabled={submitting} className="btn btn-primary">
                   {t(STR.grSubmit)} <Icon name="arrow-right" size={14} />
                 </button>
@@ -308,7 +275,10 @@ export default function Grievance() {
                           {lt(trackResult, "status", lang)}
                         </span>
                       </div>
-                      <div>{lt(trackResult, "summary", lang)}</div>
+                      <div>{lt(trackResult, "kind", lang)}</div>
+                      <div style={{ color: "var(--ink-muted)", marginTop: 4 }}>
+                        {lang === "en" ? `Submitted ${trackResult.days} day(s) ago` : `${trackResult.days} दिन अघि दर्ता भएको`}
+                      </div>
                     </>
                   )}
                 </div>
