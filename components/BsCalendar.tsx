@@ -1,17 +1,45 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { STR, useLang, lt } from "@/lib/i18n";
 import { EVENT_KINDS } from "@/content/eventKinds";
 import {
   WEEKDAYS_NE, WEEKDAYS_EN,
   todayBs, adToBs, daysInBsMonth, firstWeekdayOfBsMonth,
-  bsMonthLabel, bsDateLabel, bsKey,
+  bsMonthLabel, bsDateLabel, bsKey, bsOrder, hasBsYear,
   type BsYMD,
 } from "@/lib/bsCalendar";
 import type { EventItem } from "@/lib/types";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
+
+const PAST_STEP = 6;
+
+function EventList({ title, events, onPick }: { title: string; events: EventItem[]; onPick: (day: BsYMD) => void }) {
+  const { lang } = useLang();
+  return (
+    <div style={{ marginTop: 36 }}>
+      <h2 style={{ fontSize: 21, fontWeight: 600, marginBottom: 14, fontFamily: lang === "en" ? "var(--f-serif)" : "var(--f-deva-serif)" }}>{title}</h2>
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))" }}>
+        {events.map((ev) => {
+          const day = adToBs(ev.date);
+          const details = lt(ev, "details", lang);
+          return (
+            <button key={ev.id} type="button" onClick={() => onPick(day)} className="card" style={{ padding: 16, textAlign: "left", minWidth: 0 }}>
+              <div style={{ fontSize: 13, color: "var(--accent)", fontWeight: 600, marginBottom: 6 }}>{bsDateLabel(day, lang)}</div>
+              <div style={{ fontWeight: 600, overflowWrap: "anywhere" }}>{lt(ev, "title", lang)}</div>
+              {details && (
+                <div style={{ marginTop: 6, fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                  {details}
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function BsCalendar() {
   const { lang, t } = useLang();
@@ -19,6 +47,8 @@ export default function BsCalendar() {
   const [view, setView] = useState<{ year: number; month: number }>({ year: today.year, month: today.month });
   const [selected, setSelected] = useState<BsYMD>(today);
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [pastShown, setPastShown] = useState(PAST_STEP);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch("/api/events")
@@ -47,7 +77,20 @@ export default function BsCalendar() {
     month += delta;
     if (month < 0) { month = 11; year -= 1; }
     if (month > 11) { month = 0; year += 1; }
-    setView({ year, month });
+    if (hasBsYear(year)) setView({ year, month });
+  };
+
+  const { upcoming, past } = useMemo(() => {
+    const now = bsOrder(today);
+    const isPast = (ev: EventItem) => bsOrder(adToBs(ev.date)) < now;
+    // The API sends events oldest first; past ones read better newest first.
+    return { upcoming: events.filter((ev) => !isPast(ev)), past: events.filter(isPast).reverse() };
+  }, [events, today]);
+
+  const openDay = (day: BsYMD) => {
+    setSelected(day);
+    setView({ year: day.year, month: day.month });
+    cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const selectedEvents = eventsByDay.get(bsKey(selected)) ?? [];
@@ -62,7 +105,7 @@ export default function BsCalendar() {
           sub={t(STR.calSubtitle)}
         />
 
-        <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+        <div ref={cardRef} className="card" style={{ padding: 0, overflow: "hidden", scrollMarginTop: 90 }}>
           <div className="cal-split">
             <div className="cal-split-grid" style={{ padding: 28 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
@@ -164,11 +207,18 @@ export default function BsCalendar() {
                           <span className="badge new">{kind ? (lang === "en" ? kind.en : kind.ne) : ev.kind}</span>
                           <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>{lt(ev, "time", lang)}</span>
                         </div>
-                        <div style={{ fontWeight: 600, marginBottom: 6 }}>{lt(ev, "title", lang)}</div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-dim)" }}>
-                          <Icon name="pin" size={14} />
-                          {lt(ev, "loc", lang)}
-                        </div>
+                        <div style={{ fontWeight: 600, marginBottom: 6, overflowWrap: "anywhere" }}>{lt(ev, "title", lang)}</div>
+                        {lt(ev, "loc", lang) && (
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-dim)" }}>
+                            <Icon name="pin" size={14} />
+                            {lt(ev, "loc", lang)}
+                          </div>
+                        )}
+                        {lt(ev, "details", lang) && (
+                          <div style={{ marginTop: 10, fontSize: 14.5, lineHeight: 1.6, color: "var(--ink-dim)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                            {lt(ev, "details", lang)}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -177,6 +227,14 @@ export default function BsCalendar() {
             </div>
           </div>
         </div>
+
+        {upcoming.length > 0 && <EventList title={t(STR.calUpcoming)} events={upcoming} onPick={openDay} />}
+        {past.length > 0 && <EventList title={t(STR.calPast)} events={past.slice(0, pastShown)} onPick={openDay} />}
+        {past.length > pastShown && (
+          <div style={{ textAlign: "center", marginTop: 18 }}>
+            <button type="button" className="btn btn-ghost" onClick={() => setPastShown((n) => n + PAST_STEP)}>{t(STR.calMorePast)}</button>
+          </div>
+        )}
       </div>
     </section>
   );

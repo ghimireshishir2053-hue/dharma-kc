@@ -78,6 +78,14 @@ export function smsText(b: Body, field: string, max = 40): string {
   return v;
 }
 
+/** A name or place shown publicly: no links, addresses or extra phone numbers. */
+export function publicText(b: Body, field: string, max: number): string {
+  const v = text(b, field, max);
+  const ascii = v.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
+  if (/[@<>\\\n]|\/\/|www\.|\.(com|net|org|info|biz|np|in|io|me|ly|co|xyz|top|shop|online|site|link|app)\b/i.test(ascii) || ascii.replace(/[\s,.-]/g, "").match(/\d{7,}/)) throw new Invalid(field);
+  return v;
+}
+
 export function httpsUrl(value: string, field: string, hosts?: string[]): string {
   let u: URL;
   try {

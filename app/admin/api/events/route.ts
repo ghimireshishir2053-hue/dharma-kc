@@ -6,18 +6,23 @@ import { refIdParam } from "@/lib/admin/query";
 import { genRefId } from "@/lib/refId";
 import { EVENT_KINDS } from "@/content/eventKinds";
 import { readJson, type Body } from "@/lib/security/request";
-import { Invalid, oneOf, text } from "@/lib/security/validate";
+import { isCalendarDate } from "@/lib/bsCalendar";
+import { Invalid, oneOf, optText, text } from "@/lib/security/validate";
 
 const KIND_IDS = EVENT_KINDS.map((k) => k.id as string);
 
 function eventData(b: Body) {
   const date = text(b, "date", 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new Invalid("date");
+  if (!isCalendarDate(date)) throw new Invalid("date");
+  const opt = (field: string, max: number) => optText(b, field, max) ?? "";
+  const titleNe = opt("titleNe", 200);
+  const titleEn = opt("titleEn", 200);
+  if (!titleNe && !titleEn) throw new Invalid("title");
   return {
-    date,
-    titleNe: text(b, "titleNe", 200), titleEn: text(b, "titleEn", 200),
-    timeNe: text(b, "timeNe", 80), timeEn: text(b, "timeEn", 80),
-    locNe: text(b, "locNe", 200), locEn: text(b, "locEn", 200),
+    date, titleNe, titleEn,
+    timeNe: opt("timeNe", 80), timeEn: opt("timeEn", 80),
+    locNe: opt("locNe", 200), locEn: opt("locEn", 200),
+    detailsNe: opt("detailsNe", 3000), detailsEn: opt("detailsEn", 3000),
     kind: oneOf(b, "kind", KIND_IDS),
   };
 }

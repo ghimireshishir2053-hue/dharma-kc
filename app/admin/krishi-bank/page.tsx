@@ -6,11 +6,13 @@ import { PRODUCE_TYPES } from "@/content/produceTypes";
 import { MUNICIPALITIES } from "@/content/municipalities";
 
 type FarmerRow = {
+  isPublic: boolean;
   id: string; refId: string; name: string; phone: string; palika: string; ward: number;
   produce: string; otherProduce: string | null; qty: string; price: string | null;
   createdAt: string; notifiedCount: number; notifiedSent: number;
 };
 type BuyerRow = {
+  isPublic: boolean;
   approved: boolean; id: string; refId: string; business: string; phone: string; city: string;
   produce: string; otherProduce: string | null; qty: string;
   createdAt: string; notifiedCount: number; notifiedSent: number;
@@ -20,6 +22,19 @@ function produceLabel(id: string, other: string | null) {
   if (id === "other" && other) return other;
   const p = PRODUCE_TYPES.find((x) => x.id === id);
   return p ? `${p.emoji} ${p.en}` : id;
+}
+
+function PublicToggle({ isPublic, onChange }: { isPublic: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginTop: "12px" }}>
+      <span style={{ fontSize: "11.5px", fontWeight: 600, padding: "4px 10px", borderRadius: "999px", background: isPublic ? "#E3F4EA" : "#F0F4F8", color: isPublic ? "#1F8A50" : "#6B7280" }}>
+        {isPublic ? "Public on the website" : "Hidden from the website"}
+      </span>
+      <button onClick={() => onChange(!isPublic)} style={{ padding: "6px 12px", borderRadius: "6px", fontSize: "12.5px", cursor: "pointer", border: "1px solid #E1E7EC", background: "white", color: "#454B52" }}>
+        {isPublic ? "Hide" : "Show on website"}
+      </button>
+    </div>
+  );
 }
 
 function KrishiBankContent() {
@@ -66,15 +81,27 @@ function KrishiBankContent() {
     else window.alert("Could not update this buyer. Please try again.");
   };
 
+  const setPublic = async (type: "farmer" | "buyer", refId: string, isPublic: boolean) => {
+    if (isPublic && !window.confirm("Show this person's name, phone number and location to everyone on the website? Only do this if they have agreed.")) return;
+    const res = await fetch("/admin/api/krishi-bank", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, refId, isPublic }),
+    }).catch(() => null);
+    if (!res?.ok) return window.alert("Could not update this entry. Please try again.");
+    if (type === "farmer") setFarmers((prev) => prev.map((f) => (f.refId === refId ? { ...f, isPublic } : f)));
+    else setBuyers((prev) => prev.map((b) => (b.refId === refId ? { ...b, isPublic } : b)));
+  };
+
   if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
 
   return (
     <div>
       <h1 style={{ fontSize: "26px", margin: "0 0 6px" }}>🌾 Krishi Bank ({farmers.length + buyers.length})</h1>
       <p style={{ color: "#6B7280", fontSize: "13.5px", margin: "0 0 20px" }}>
-        Farmer produce listings and buyer requests submitted through the public site. When a farmer lists
-        produce, matching buyers you have approved are texted automatically. Call a new buyer to confirm the number
-        is really theirs before approving it.
+        New entries appear on the public Krishi Bank page straight away, with the name, phone number and location, because
+        the sender agrees to that on the form. Use Hide to take one off the website, or Remove to delete it. SMS approval is
+        separate: only buyers you approve are texted about new produce, so call to confirm the number is theirs first.
       </p>
 
       <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
@@ -126,6 +153,7 @@ function KrishiBankContent() {
                   }}>
                     📩 {row.notifiedSent}/{row.notifiedCount} buyers notified by SMS
                   </span>
+                  <PublicToggle isPublic={row.isPublic} onChange={(v) => setPublic("farmer", row.refId, v)} />
                 </div>
               );
             })}
@@ -156,12 +184,13 @@ function KrishiBankContent() {
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "12px" }}>
                 <span style={{ fontSize: "11.5px", fontWeight: 600, padding: "4px 10px", borderRadius: "999px", background: row.approved ? "#E3F4EA" : "#FEF3D9", color: row.approved ? "#1F8A50" : "#9A6A00" }}>
-                  {row.approved ? "Approved for SMS" : "Waiting for approval"}
+                  {row.approved ? "Approved for SMS" : "Not approved for SMS"}
                 </span>
                 <button onClick={() => setApproved(row.refId, !row.approved)} style={{ padding: "6px 12px", borderRadius: "6px", fontSize: "12.5px", cursor: "pointer", border: "1px solid #E1E7EC", background: "white", color: "#454B52" }}>
-                  {row.approved ? "Stop SMS" : "Approve"}
+                  {row.approved ? "Stop SMS" : "Approve for SMS"}
                 </button>
               </div>
+              <PublicToggle isPublic={row.isPublic} onChange={(v) => setPublic("buyer", row.refId, v)} />
             </div>
           ))}
         </div>

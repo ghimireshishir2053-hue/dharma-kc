@@ -24,6 +24,27 @@ export function adToBs(iso: string): BsYMD {
   return { year: nd.getYear(), month: nd.getMonth(), date: nd.getDate() };
 }
 
+/** For comparing two dates: later dates give larger numbers. */
+export function bsOrder(y: BsYMD): number {
+  return y.year * 10000 + y.month * 100 + y.date;
+}
+
+/** True for a real "YYYY-MM-DD" date that the Nepali calendar data covers. */
+export function isCalendarDate(iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) return false;
+  try {
+    return hasBsYear(adToBs(iso).year);
+  } catch {
+    return false;
+  }
+}
+
+export function hasBsYear(year: number): boolean {
+  return String(year) in dateConfigMap;
+}
+
 export function daysInBsMonth(year: number, month: number): number {
   const months = dateConfigMap[String(year)] as Record<string, number> | undefined;
   return months?.[MONTH_KEYS[month]] ?? 30;

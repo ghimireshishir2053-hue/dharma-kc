@@ -58,7 +58,12 @@ must only be reachable through a proxy that sets that header.
 
 Forms don't accept files yet.
 
-## Krishi Bank SMS
+## Krishi Bank
+
+Sellers and buyers are listed publicly with their phone number as soon as they
+submit the form, which requires them to agree to that. The office can hide or
+remove any entry in the portal (`isPublic`). `GET /api/krishi-bank` returns the
+public entries only, without reference IDs, and is rate limited.
 
 A farmer's listing is texted to buyers registered for the same produce, but only
 buyers the office has approved in the portal. SMS stays off until

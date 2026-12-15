@@ -115,6 +115,8 @@ export type EventItem = {
   timeEn: string;
   locNe: string;
   locEn: string;
+  detailsNe: string;
+  detailsEn: string;
   // EventKindId, see content/eventKinds.ts
   kind: string;
 };
@@ -135,30 +137,19 @@ export type ProduceId =
 
 export type ProduceType = { id: ProduceId; ne: string; en: string; hue: string; emoji: string };
 
-export type FarmerListing = {
+/** One entry on the public Krishi Bank list. Sellers have a palika and ward, buyers a city. */
+export type KrishiListing = {
   id: string;
-  palika: PalikaId;
-  ward: number;
-  produce: ProduceId;
-  qtyNe: string;
-  qtyEn: string;
-  priceNe: string;
-  priceEn: string;
+  name: string;
   phone: string;
-  days: number;
-};
-
-export type BuyerListing = {
-  id: string;
-  businessNe: string;
-  businessEn: string;
-  cityNe: string;
-  cityEn: string;
+  palika?: string;
+  ward?: number;
+  city?: string;
   produce: ProduceId;
-  qtyNe: string;
-  qtyEn: string;
-  phone: string;
-  days: number;
+  otherProduce: string | null;
+  qty: string;
+  price?: string | null;
+  createdAt: string;
 };
 
 export type CollabInterestId = "invest" | "mentor" | "skill" | "trade" | "tourism" | "other";

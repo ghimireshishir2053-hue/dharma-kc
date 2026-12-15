@@ -35,8 +35,13 @@ model FarmerListing {
   otherProduce  String?
   qty           String
   price         String?
+  // Shown on the public Krishi Bank page. Set when the sender agreed to that;
+  // the office can switch it off.
+  isPublic      Boolean         @default(false)
   createdAt     DateTime        @default(now())
   notifications Notification[]
+
+  @@index([isPublic, createdAt])
 }
 
 // A buyer "registers" simply by submitting the Krishi Bank buyer form —
@@ -53,10 +58,12 @@ model BuyerRegistration {
   // Buyers only receive SMS after the office has verified and approved them,
   // so nobody can sign up someone else's number to be messaged.
   approved      Boolean         @default(false)
+  isPublic      Boolean         @default(false)
   createdAt     DateTime        @default(now())
   notifications Notification[]
 
   @@unique([phone, produce])
+  @@index([isPublic, createdAt])
 }
 
 model Notification {
@@ -184,6 +191,9 @@ model Event {
   timeEn    String
   locNe     String
   locEn     String
+  // What happened or is planned. Text may be given in one language only.
+  detailsNe String   @default("")
+  detailsEn String   @default("")
   kind      String // EventKindId, see content/eventKinds.ts
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

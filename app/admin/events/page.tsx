@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { ProtectedAdminLayout } from "@/components/admin/ProtectedLayout";
 import { EVENT_KINDS } from "@/content/eventKinds";
+import { adToBs, bsDateLabel, bsOrder, isCalendarDate, todayBs } from "@/lib/bsCalendar";
 
 type EventRow = {
   id: string;
@@ -14,10 +15,12 @@ type EventRow = {
   timeEn: string;
   locNe: string;
   locEn: string;
+  detailsNe: string;
+  detailsEn: string;
   kind: string;
 };
 
-const emptyForm = { date: "", titleNe: "", titleEn: "", timeNe: "", timeEn: "", locNe: "", locEn: "", kind: "" };
+const emptyForm = { date: "", titleNe: "", titleEn: "", timeNe: "", timeEn: "", locNe: "", locEn: "", detailsNe: "", detailsEn: "", kind: "" };
 
 const inputStyle: React.CSSProperties = {
   width: "100%", padding: "10px", border: "1px solid #ddd",
@@ -33,6 +36,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     </div>
   );
 }
+
+const bsLabel = (iso: string) => (isCalendarDate(iso) ? bsDateLabel(adToBs(iso), "ne") : "");
+const isPast = (iso: string) => isCalendarDate(iso) && bsOrder(adToBs(iso)) < bsOrder(todayBs());
+const ERRORS: Record<string, string> = {
+  "invalid_value:date": "Please choose a valid date.",
+  "invalid_value:kind": "Please select the type of event.",
+  "invalid_value:title": "Please write a title in Nepali or English.",
+};
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
@@ -51,7 +62,7 @@ function EventsContent() {
     setLoading(true);
     try {
       const res = await fetch("/admin/api/events");
-      if (res.ok) setRows(await res.json());
+      if (res.ok) setRows(((await res.json()) as EventRow[]).reverse()); // newest first
     } catch (err) {
       console.error("Error loading events:", err);
     } finally {
@@ -69,7 +80,8 @@ function EventsContent() {
   const handleEdit = (row: EventRow) => {
     setFormData({
       date: row.date, titleNe: row.titleNe, titleEn: row.titleEn,
-      timeNe: row.timeNe, timeEn: row.timeEn, locNe: row.locNe, locEn: row.locEn, kind: row.kind,
+      timeNe: row.timeNe, timeEn: row.timeEn, locNe: row.locNe, locEn: row.locEn,
+      detailsNe: row.detailsNe, detailsEn: row.detailsEn, kind: row.kind,
     });
     setEditingRefId(row.refId);
     setError(null);
@@ -91,7 +103,7 @@ function EventsContent() {
         load();
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || "Save failed");
+        setError(ERRORS[data.error] ?? "Could not save. Check that no text is too long, then try again.");
       }
     } catch (err) {
       console.error("Error saving event:", err);
@@ -121,7 +133,8 @@ function EventsContent() {
       </div>
 
       <div style={{ marginBottom: "20px", padding: "14px 16px", background: "#f0f4ff", border: "1px solid #d0deff", borderRadius: "6px", color: "#333", fontSize: "13px" }}>
-        Only events entered here appear on the public program calendar — nothing is shown until you add it.
+        Add an event to any day, past or upcoming. It appears on the public calendar as soon as you save it, and visitors
+        see the title, time, place and details when they choose that day.
       </div>
 
       {saved && (
@@ -142,13 +155,18 @@ function EventsContent() {
               return (
                 <div key={row.refId} style={{ background: "white", padding: "20px", borderRadius: "8px", border: "1px solid #eee", display: "grid", gridTemplateColumns: "auto 1fr auto", gap: "20px", alignItems: "start" }}>
                   <div style={{ background: "#f0f8ff", padding: "15px", borderRadius: "6px", textAlign: "center", minWidth: "90px" }}>
-                    <div style={{ fontSize: "14px", fontWeight: 700, color: "#3498db" }}>{row.date}</div>
+                    <div style={{ fontSize: "14px", fontWeight: 700, color: "#3498db" }}>{bsLabel(row.date)}</div>
+                    <div style={{ fontSize: "12px", color: "#6B7280", marginTop: "4px" }}>{row.date}</div>
+                    <div style={{ fontSize: "11px", color: "#6B7280", marginTop: "4px" }}>{isPast(row.date) ? "Past" : "Upcoming"}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: "16px", fontWeight: 600, marginBottom: "8px", color: "#333" }}>{row.titleEn}</div>
-                    <div style={{ fontSize: "13px", color: "#888", marginBottom: "8px" }}>{row.titleNe}</div>
-                    <div style={{ fontSize: "12px", color: "#999", marginBottom: "4px" }}>⏰ {row.timeEn}</div>
-                    <div style={{ fontSize: "12px", color: "#999" }}>📍 {row.locEn}</div>
+                    <div style={{ fontSize: "16px", fontWeight: 600, marginBottom: "8px", color: "#333" }}>{row.titleEn || row.titleNe}</div>
+                    <div style={{ fontSize: "13px", color: "#888", marginBottom: "8px" }}>{row.titleEn ? row.titleNe : ""}</div>
+                    {(row.timeEn || row.timeNe) && <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>⏰ {row.timeEn || row.timeNe}</div>}
+                    {(row.locEn || row.locNe) && <div style={{ fontSize: "12px", color: "#6B7280" }}>📍 {row.locEn || row.locNe}</div>}
+                    <div style={{ fontSize: "12.5px", color: "#454B52", marginTop: "6px", overflowWrap: "anywhere" }}>
+                      {row.detailsEn || row.detailsNe ? `📝 ${(row.detailsEn || row.detailsNe).slice(0, 160)}` : "No details added yet"}
+                    </div>
                     <div style={{ fontSize: "11px", color: "#aaa", marginTop: "8px" }}>
                       <span style={{ background: "#e8f4f8", padding: "4px 8px", borderRadius: "3px" }}>{kind?.en ?? row.kind}</span>
                     </div>
@@ -180,8 +198,9 @@ function EventsContent() {
 
           <div style={{ display: "grid", gap: "20px" }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "15px" }}>
-              <Field label="Date (drives the calendar grid placement)">
+              <Field label="Date (past or upcoming)">
                 <input type="date" value={formData.date} onChange={(e) => setFormData({ ...formData, date: e.target.value })} style={inputStyle} />
+                <div style={{ fontSize: "13px", color: "#454B52", marginTop: "6px", minHeight: "18px" }}>{bsLabel(formData.date)}</div>
               </Field>
               <Field label="Type">
                 <select value={formData.kind} onChange={(e) => setFormData({ ...formData, kind: e.target.value })} style={inputStyle}>
@@ -191,6 +210,9 @@ function EventsContent() {
               </Field>
             </div>
 
+            <p style={{ margin: 0, fontSize: "13px", color: "#6B7280" }}>
+              Only the date, type and one title are required. If you fill in just one language, visitors see it in both.
+            </p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
               <Field label="Title (English)">
                 <input value={formData.titleEn} onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })} placeholder="Event title in English" style={inputStyle} />
@@ -209,6 +231,12 @@ function EventsContent() {
               </Field>
               <Field label="Location (Nepali)">
                 <input value={formData.locNe} onChange={(e) => setFormData({ ...formData, locNe: e.target.value })} placeholder="Event location in Nepali" style={inputStyle} />
+              </Field>
+              <Field label="Details (English)">
+                <textarea rows={6} maxLength={3000} value={formData.detailsEn} onChange={(e) => setFormData({ ...formData, detailsEn: e.target.value })} placeholder="What happened, or what is planned" style={inputStyle} />
+              </Field>
+              <Field label="Details (Nepali)">
+                <textarea rows={6} maxLength={3000} value={formData.detailsNe} onChange={(e) => setFormData({ ...formData, detailsNe: e.target.value })} placeholder="के भयो वा के हुँदैछ" style={inputStyle} />
               </Field>
             </div>
           </div>
