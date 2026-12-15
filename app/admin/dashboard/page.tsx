@@ -44,6 +44,7 @@ function DashboardContent() {
     fetch("/admin/api/stats")
       .then((res) => (res.ok ? res.json() : null))
       .then(setStats)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 

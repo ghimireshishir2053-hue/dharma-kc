@@ -1,31 +1,21 @@
-# Photo attribution & verification notes
+# Photo sources
 
-All images sourced from Wikimedia Commons, each individually checked against
-its file description page (location metadata, GPS coordinates where present,
-or corroborating independent sources) before use — not just trusted by
-filename. Confirm each file's license on its Commons page before publishing
-elsewhere (all are CC BY / CC BY-SA).
+All photos are from Wikimedia Commons under free licences. Author, licence and
+source link for each are in `content/placePhotos.ts` and are printed on the
+photo. How each location was confirmed (December 2026):
 
-## Verified — confirmed genuine
+| File | Confirmed by |
+|---|---|
+| lamjung-durbar.jpg | Commons file name and its "Cultural heritage monuments in Lamjung District" category |
+| sundarbazar.jpg | Description: "View of sundar bazar, Lamjung, Nepal" |
+| ishaneshwor-mahadev.jpg | File name "Karputar Mandir"; taken 17 February 2015, the day of Maha Shivaratri, which fits the crowd |
+| rainas.jpg | Description: "Programme at Rainas municipality". Shows the municipality, not Rainaskot itself |
+| syange-marsyangdi.jpg | GPS 28.387, 84.403: Syange, Marsyangdi Rural Municipality |
+| meme-pokhari.jpg | Description: holy lake below Himalchuli; Kathmandu Post places it in Dordi-7 |
+| dudhpokhari-view.jpg | Description: view from Dudhpokhari, Lamjung. Shows the valley, not the lake |
+| ghalegaun-2025.jpg | GPS 28.276, 84.310: Ghalegaun, Kwholasothar Rural Municipality |
 
-| File | Commons source | How it was verified |
-|---|---|---|
-| besisahar.jpg | File:Lamjung, besisahar.jpg | File description explicitly states "Football ground in lamjung besisahar." |
-| marsyangdi.jpg | File:Marsyangdi River, Nepal-WLV-2074.jpg | Description confirms the Marsyangdi river, which flows through Lamjung District. |
-| dordi.jpg | File:Dordi river - panoramio (2).jpg | Description "Dordi river" + embedded GPS (28°13'30"N 84°27'6"E), within Lamjung. |
-| sundarbazar.jpg | File:SUNDARBAZAR.jpg | Description explicitly states "View of sundar bazar, Lamjung, Nepal." |
+Not in use now, kept for the office: besisahar.jpg (football ground, Besisahar),
+dordi.jpg (Dordi river), ghalegaun.jpg (Ghalegaun, 2017).
 
-## Reasonably confirmed — no explicit description, but low misattribution risk
-
-| File | Commons source | Reasoning |
-|---|---|---|
-| ghalegaun.jpg | File:Ghalegaun.jpg | No text description on Commons, but categorized "Ghalegaun" — a unique, non-generic toponym (unlike e.g. "Dudh Pokhari") specific to this Kwholasothar village, so filename+category is reasonably reliable. |
-| ishaneshwor-mahadev.jpg | File:Karputar Mandir.jpg | No text description or Wikipedia usage. Filename means "Karputar's temple"; independent news/tourism sources (Himalayan Times, Gandaki Province tourism site) confirm Ishaneshwor Mahadev is the singular well-known temple landmark of Karaputar, Madhya Nepal — moderate confidence, not a slam-dunk. |
-
-## Removed — confirmed misattributed
-
-**dudh-pokhari.jpg (Dudhpokhari palika) — deleted.** The Commons file "File:Dudh Pokhari Lake.jpg" was verified via its own description to depict **Gokyo Lake in Solukhumbu district** (Everest region), a completely different and more famous lake that happens to share the generic name "Dudh Pokhari" ("milk lake"). It is NOT Lamjung's Dudh Pokhari (the real pilgrimage lake near Himalchuli, ~4,560m, in Dudhpokhari Rural Municipality). No open-licensed photo of the actual Lamjung lake was found — the page now shows the branded placeholder instead of a wrong photo. The place description text was left as-is; it was independently verified accurate.
-
-## Still no photo — placeholder shown
-
-**rainaskot.jpg (Rainas palika).** The previous content described a "Bhoteodar mountain sanctuary" with wildlife/sunrise claims that could not be verified from any source — replaced with a verified real landmark, **Rainaskot**, a historic hilltop fort (1,675m, built under chaubise King Dravya Shah) confirmed via multiple independent tourism sources. Wikimedia Commons' `Category:Rainas_Municipality` has only one photo (a 2016 "programme"/event photo, not a landscape/landmark shot), so no suitable open-licensed photo of Rainaskot itself was found. The page shows the branded placeholder until one is sourced.
+Removed: marsyangdi.jpg. Its GPS position (27.950, 84.432) is in Tanahun district.

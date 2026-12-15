@@ -27,6 +27,9 @@ export default function MobileTabBar() {
             key={tab.href}
             href={tab.href}
             className="mobile-tab-item"
+            aria-current={active ? "page" : undefined}
+            // Next.js leaves the scroll position alone when the page is already open.
+            onClick={() => active && window.scrollTo({ top: 0, behavior: "instant" })}
             style={{ color: active ? tab.color : "var(--ink-muted)" }}
           >
             <Icon name={tab.icon} size={21} />

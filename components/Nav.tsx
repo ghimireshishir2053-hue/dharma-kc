@@ -83,7 +83,7 @@ export default function Nav() {
                 letterSpacing: "0.08em", textTransform: "uppercase",
               }}
             >
-              {lang === "en" ? "MP · Lamjung 1" : "सांसद · लमजुङ १"}
+              {lang === "en" ? "MP · Lamjung" : "सांसद · लमजुङ"}
             </div>
           </div>
         </a>
@@ -189,6 +189,7 @@ export default function Nav() {
           </div>
           <button
             aria-label="Menu"
+            aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
             style={{
               width: 40, height: 40, borderRadius: 8,

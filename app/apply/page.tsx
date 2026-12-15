@@ -6,7 +6,7 @@ import ApplyEmbed from "@/components/ApplyEmbed";
 export const metadata: Metadata = {
   title: "Apply — Lamjung Development Initiative",
   description:
-    "Apply as an expert or stakeholder for the Lamjung Development Initiative led by Hon. Dharma Raj K.C., MP (Lamjung-1).",
+    "Apply as an expert or stakeholder for the Lamjung Development Initiative led by Hon. Dharma Raj K.C., MP (Lamjung).",
 };
 
 export default function ApplyPage() {

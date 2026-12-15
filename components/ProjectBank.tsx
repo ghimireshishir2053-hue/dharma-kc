@@ -1,42 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { CSSProperties, ReactNode, useState } from "react";
+import { useState } from "react";
 import { STR, useLang, lt } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { CATEGORIES } from "@/content/categories";
 import FormError from "./FormError";
+import { BringIntoView, Field, WardInput } from "./FormField";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
-
-function Field({ label, children, style, optional }: { label: ReactNode; children: ReactNode; style?: CSSProperties; optional?: boolean }) {
-  const { t } = useLang();
-  return (
-    <label style={{ display: "block", ...style }}>
-      <div
-        className="mono"
-        style={{
-          fontSize: 13, color: "var(--ink-muted)",
-          letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6,
-          display: "flex", alignItems: "baseline", gap: 8,
-        }}
-      >
-        <span>{label}</span>
-        {optional && (
-          <span
-            style={{
-              textTransform: "none", letterSpacing: 0, fontSize: 11,
-              fontStyle: "italic", fontWeight: 400, color: "var(--ink-faint)",
-            }}
-          >
-            {t(STR.optional)}
-          </span>
-        )}
-      </div>
-      {children}
-    </label>
-  );
-}
 
 const emptyForm = { name: "", phone: "", palika: "", ward: "", cat: "", title: "", budget: "", benef: "", org: "", resp: "", msg: "" };
 
@@ -96,6 +68,7 @@ export default function ProjectBank() {
           <div className="card" style={{ padding: 32, position: "relative" }}>
             {submitted ? (
               <div style={{ padding: "40px 20px", textAlign: "center" }}>
+                <BringIntoView />
                 <div
                   style={{
                     width: 56, height: 56, borderRadius: "50%",
@@ -175,14 +148,7 @@ export default function ProjectBank() {
                     </select>
                   </Field>
                   <Field label={t(STR.grWard)}>
-                    <input
-                      required
-                      type="number"
-                      min="1"
-                      max="13"
-                      value={form.ward}
-                      onChange={(e) => setForm({ ...form, ward: e.target.value })}
-                    />
+                    <WardInput palika={form.palika} value={form.ward} onChange={(ward) => setForm({ ...form, ward })} />
                   </Field>
                   <Field label={t(STR.pbBudget)} optional>
                     <input
@@ -200,7 +166,7 @@ export default function ProjectBank() {
                     />
                   </Field>
                 </div>
-                <Field label={t(STR.grCategory)} style={{ marginTop: 16, marginBottom: 16 }}>
+                <Field group label={t(STR.grCategory)} style={{ marginTop: 16, marginBottom: 16 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {CATEGORIES.map((c) => {
                       const active = form.cat === c.id;

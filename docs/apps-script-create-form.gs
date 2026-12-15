@@ -17,8 +17,8 @@ function createLamjungExpertForm() {
   const form = FormApp.create('लमजुङ विकास पहल — विज्ञ तथा सरोकारवाला आवेदन');
 
   form.setDescription(
-    'माननीय धर्मराज के.सी., सांसद (लमजुङ-१) को कार्यालयले लमजुङको दिगो विकासका लागि विभिन्न क्षेत्रका विज्ञ तथा सरोकारवालाहरूबाट आवेदन आह्वान गर्दछ।\n\n' +
-    'The Office of Hon. Dharma Raj K.C., MP (Lamjung-1), invites applications from experts and stakeholders across sectors to contribute to the Lamjung Development Initiative. Shortlisted applicants will be invited to a virtual consultation, followed by a 2–3 day workshop in Besisahar.\n\n' +
+    'माननीय धर्मराज के.सी., सांसद (लमजुङ) को कार्यालयले लमजुङको दिगो विकासका लागि विभिन्न क्षेत्रका विज्ञ तथा सरोकारवालाहरूबाट आवेदन आह्वान गर्दछ।\n\n' +
+    'The Office of Hon. Dharma Raj K.C., MP (Lamjung), invites applications from experts and stakeholders across sectors to contribute to the Lamjung Development Initiative. Shortlisted applicants will be invited to a virtual consultation, followed by a 2–3 day workshop in Besisahar.\n\n' +
     'Deadline: [Insert Date]  ·  Queries: office@dharmakc.np  ·  Est. time: 15–20 min'
   );
 

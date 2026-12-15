@@ -6,7 +6,7 @@ import ProjectBank from "@/components/ProjectBank";
 export const metadata: Metadata = {
   title: "Project Bank — Lamjung",
   description:
-    "Lamjung citizens can submit a project their ward or palika needs and request government funding through Hon. Dharma Raj K.C., MP (Lamjung-1).",
+    "Lamjung citizens can submit a project their ward or palika needs and request government funding through Hon. Dharma Raj K.C., MP (Lamjung).",
 };
 
 export default function ProjectBankPage() {

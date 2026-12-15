@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ProtectedAdminLayout } from "@/components/admin/ProtectedLayout";
+import { deleteRecord, saveError } from "@/lib/admin/messages";
 
 type VideoRow = {
   id: string;
@@ -62,6 +63,7 @@ function VideosContent() {
     setEditingRefId(null);
     setError(null);
     setEditing(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const handleEdit = (row: VideoRow) => {
@@ -72,6 +74,7 @@ function VideosContent() {
     setEditingRefId(row.refId);
     setError(null);
     setEditing(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const handleSave = async () => {
@@ -88,30 +91,24 @@ function VideosContent() {
         setEditing(false);
         load();
       } else {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error || "Save failed");
+        setError(await saveError(res));
       }
     } catch (err) {
       console.error("Error saving video:", err);
-      setError("Save failed");
+      setError(await saveError(null));
     }
   };
 
   const handleDelete = async (refId: string) => {
     if (!window.confirm("Delete this video?")) return;
-    try {
-      const res = await fetch(`/admin/api/videos?refId=${encodeURIComponent(refId)}`, { method: "DELETE" });
-      if (res.ok) load();
-    } catch (err) {
-      console.error("Error deleting video:", err);
-    }
+    if (await deleteRecord(`/admin/api/videos?refId=${encodeURIComponent(refId)}`)) load();
   };
 
   if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "space-between", alignItems: "center", marginBottom: "30px" }}>
         <h1 style={{ fontSize: "28px", margin: 0 }}>🎬 Manage Videos ({rows.length})</h1>
         <button onClick={handleAddNew} style={{ padding: "10px 20px", background: "#27ae60", color: "white", border: "none", borderRadius: "6px", fontWeight: 600, cursor: "pointer" }}>
           ➕ Add Video
@@ -119,8 +116,8 @@ function VideosContent() {
       </div>
 
       <div style={{ marginBottom: "20px", padding: "14px 16px", background: "#f0f4ff", border: "1px solid #d0deff", borderRadius: "6px", color: "#333", fontSize: "13px" }}>
-        Only videos entered here appear in the public Videos section. For a YouTube clip, paste just the video ID
-        (the part after <code>v=</code> in the URL) to get an automatic thumbnail and inline playback.
+        Only videos entered here appear in the public Videos section. For a YouTube clip, paste its link to get an
+        automatic thumbnail and inline playback.
       </div>
 
       {saved && (
@@ -193,7 +190,7 @@ function VideosContent() {
               </Field>
             </div>
 
-            <Field label="YouTube video ID (leave blank if not on YouTube)">
+            <Field label="YouTube link or video ID (leave blank if not on YouTube)">
               <input value={formData.youtubeId} onChange={(e) => setFormData({ ...formData, youtubeId: e.target.value })} placeholder="e.g. QKMwiizLdAY" style={inputStyle} />
             </Field>
 

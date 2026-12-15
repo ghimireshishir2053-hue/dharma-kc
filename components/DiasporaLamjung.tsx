@@ -1,43 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { CSSProperties, ReactNode, useState } from "react";
+import { useState } from "react";
 import { STR, useLang } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { COLLAB_INTERESTS } from "@/content/collabInterests";
 import type { CollabInterestId } from "@/lib/types";
 import FormError from "./FormError";
+import { BringIntoView, Field } from "./FormField";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
-
-function Field({ label, children, style, optional }: { label: ReactNode; children: ReactNode; style?: CSSProperties; optional?: boolean }) {
-  const { t } = useLang();
-  return (
-    <label style={{ display: "block", ...style }}>
-      <div
-        className="mono"
-        style={{
-          fontSize: 13, color: "var(--ink-muted)",
-          letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6,
-          display: "flex", alignItems: "baseline", gap: 8,
-        }}
-      >
-        <span>{label}</span>
-        {optional && (
-          <span
-            style={{
-              textTransform: "none", letterSpacing: 0, fontSize: 11,
-              fontStyle: "italic", fontWeight: 400, color: "var(--ink-faint)",
-            }}
-          >
-            {t(STR.optional)}
-          </span>
-        )}
-      </div>
-      {children}
-    </label>
-  );
-}
 
 const emptyForm = { name: "", phone: "", sector: "", country: "", palika: "", interest: "" as CollabInterestId | "", message: "" };
 
@@ -90,6 +62,7 @@ export default function DiasporaLamjung() {
           <div className="card" style={{ padding: 32, position: "relative" }}>
             {submitted ? (
               <div style={{ padding: "40px 20px", textAlign: "center" }}>
+                <BringIntoView />
                 <div
                   style={{
                     width: 56, height: 56, borderRadius: "50%",
@@ -133,7 +106,7 @@ export default function DiasporaLamjung() {
                     </select>
                   </Field>
                 </div>
-                <Field label={t(STR.dlInterest)} style={{ marginTop: 16, marginBottom: 20 }}>
+                <Field group label={t(STR.dlInterest)} style={{ marginTop: 16, marginBottom: 20 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {COLLAB_INTERESTS.map((c) => {
                       const active = form.interest === c.id;

@@ -89,7 +89,7 @@ function GrievancesContent() {
         Citizen grievances submitted through the public site. Mark progress as your office follows up.
       </p>
 
-      <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "20px" }}>
         {(["all", "new", "in_progress", "resolved"] as const).map((f) => (
           <button
             key={f}
@@ -131,12 +131,12 @@ function GrievancesContent() {
                     {meta.label}
                   </span>
                 </div>
-                <div style={{ fontSize: "14.5px", color: "#14181D", marginBottom: "8px", lineHeight: 1.5 }}>{row.message}</div>
+                <div style={{ fontSize: "14.5px", color: "#14181D", marginBottom: "8px", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{row.message}</div>
                 <div style={{ fontSize: "12.5px", color: "#6B7280", marginBottom: "14px" }}>
                   👤 {row.name} &nbsp;·&nbsp; 📞 {row.phone}
                   &nbsp;·&nbsp; {new Date(row.createdAt).toLocaleDateString()}
                 </div>
-                <div style={{ display: "flex", gap: "8px" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                   {(["new", "in_progress", "resolved"] as const).map((s) => (
                     <button
                       key={s}

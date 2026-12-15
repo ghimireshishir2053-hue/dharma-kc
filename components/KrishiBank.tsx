@@ -1,44 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { CSSProperties, ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { STR, useLang } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { PRODUCE_TYPES } from "@/content/produceTypes";
 import type { ProduceId } from "@/lib/types";
 import FormError from "./FormError";
+import { BringIntoView, Field, WardInput } from "./FormField";
 import Icon from "./Icon";
 import KrishiListings from "./KrishiListings";
 import SectionHead from "./SectionHead";
-
-function Field({ label, children, style, optional }: { label: ReactNode; children: ReactNode; style?: CSSProperties; optional?: boolean }) {
-  const { t } = useLang();
-  return (
-    <label style={{ display: "block", ...style }}>
-      <div
-        className="mono"
-        style={{
-          fontSize: 13, color: "var(--ink-muted)",
-          letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6,
-          display: "flex", alignItems: "baseline", gap: 8,
-        }}
-      >
-        <span>{label}</span>
-        {optional && (
-          <span
-            style={{
-              textTransform: "none", letterSpacing: 0, fontSize: 11,
-              fontStyle: "italic", fontWeight: 400, color: "var(--ink-faint)",
-            }}
-          >
-            {t(STR.optional)}
-          </span>
-        )}
-      </div>
-      {children}
-    </label>
-  );
-}
 
 // Big pictorial tiles — an emoji + label is far easier for a low-literacy
 // user to scan than a small text-only chip.
@@ -235,6 +207,7 @@ export default function KrishiBank() {
           <div className="card" style={{ padding: 32, position: "relative" }}>
             {submitted ? (
               <div style={{ padding: "40px 20px", textAlign: "center" }}>
+                <BringIntoView />
                 <div
                   style={{
                     width: 56, height: 56, borderRadius: "50%",
@@ -286,10 +259,10 @@ export default function KrishiBank() {
                     </select>
                   </Field>
                   <Field label={t(STR.grWard)}>
-                    <input required type="number" min="1" max="13" value={farmerForm.ward} onChange={(e) => setFarmerForm({ ...farmerForm, ward: e.target.value })} />
+                    <WardInput palika={farmerForm.palika} value={farmerForm.ward} onChange={(ward) => setFarmerForm({ ...farmerForm, ward })} />
                   </Field>
                 </div>
-                <Field label={t(STR.kbProduce)} style={{ marginTop: 16, marginBottom: 16 }}>
+                <Field group label={t(STR.kbProduce)} style={{ marginTop: 16, marginBottom: 16 }}>
                   <ProduceTiles value={farmerForm.produce} onChange={(v) => setFarmerForm({ ...farmerForm, produce: v })} />
                 </Field>
                 {farmerForm.produce === "other" && (
@@ -332,7 +305,7 @@ export default function KrishiBank() {
                     <input required value={buyerForm.qty} onChange={(e) => setBuyerForm({ ...buyerForm, qty: e.target.value })} placeholder={t(STR.kbQtyPh)} />
                   </Field>
                 </div>
-                <Field label={t(STR.kbProduce)} style={{ marginTop: 16, marginBottom: 16 }}>
+                <Field group label={t(STR.kbProduce)} style={{ marginTop: 16, marginBottom: 16 }}>
                   <ProduceTiles value={buyerForm.produce} onChange={(v) => setBuyerForm({ ...buyerForm, produce: v })} />
                 </Field>
                 {buyerForm.produce === "other" && (
