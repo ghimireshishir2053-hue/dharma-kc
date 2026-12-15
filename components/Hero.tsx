@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { STR, useLang, lt } from "@/lib/i18n";
-import { MP_DATA, SOCIALS } from "@/content/mp";
+import { useSite } from "@/lib/site";
 import Icon from "./Icon";
 import SocialIcon from "./SocialIcon";
 
 export default function Hero() {
+  const { mp: MP_DATA, socials: SOCIALS, tagline } = useSite();
   const { lang, t } = useLang();
 
   return (
@@ -34,9 +35,7 @@ export default function Hero() {
                 marginBottom: 40, lineHeight: 1.35, maxWidth: 560,
               }}
             >
-              {lang === "en"
-                ? "A climate-finance & technology specialist now serving the people of Lamjung in the Federal Parliament of Nepal."
-                : "जलवायु वित्त र प्रविधि विशेषज्ञ — अब लमजुङबासीको प्रतिनिधित्व गर्दै संघीय संसद्‌मा।"}
+              {t(tagline)}
             </div>
 
             {/* Citizen action CTAs */}

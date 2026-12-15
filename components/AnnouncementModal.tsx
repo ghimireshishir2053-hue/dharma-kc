@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "@/lib/i18n";
+import { useSite } from "@/lib/site";
 import Icon from "./Icon";
 
 export default function AnnouncementModal() {
   const { lang } = useLang();
+  const { showExpertsPopup } = useSite();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -14,12 +16,13 @@ export default function AnnouncementModal() {
   // Show on every page load. Dismissal only applies for the current page
   // view — reloading brings the notice back.
   useEffect(() => {
+    if (!showExpertsPopup) return;
     const t = setTimeout(() => {
       setMounted(true);
       requestAnimationFrame(() => setVisible(true));
     }, 500);
     return () => clearTimeout(t);
-  }, []);
+  }, [showExpertsPopup]);
 
   useEffect(() => {
     if (!mounted) return;

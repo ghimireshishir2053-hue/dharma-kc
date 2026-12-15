@@ -11,14 +11,10 @@ type FarmerRow = {
   createdAt: string; notifiedCount: number; notifiedSent: number;
 };
 type BuyerRow = {
-  id: string; refId: string; business: string; phone: string; city: string;
+  approved: boolean; id: string; refId: string; business: string; phone: string; city: string;
   produce: string; otherProduce: string | null; qty: string;
   createdAt: string; notifiedCount: number; notifiedSent: number;
 };
-
-function authHeaders() {
-  return { Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}` };
-}
 
 function produceLabel(id: string, other: string | null) {
   if (id === "other" && other) return other;
@@ -37,7 +33,7 @@ function KrishiBankContent() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/admin/api/krishi-bank", { headers: authHeaders() });
+      const res = await fetch("/admin/api/krishi-bank");
       if (res.ok) {
         const data = await res.json();
         setFarmers(data.farmers ?? []);
@@ -53,11 +49,21 @@ function KrishiBankContent() {
   const remove = async (type: "farmer" | "buyer", refId: string) => {
     if (!window.confirm("Remove this listing?")) return;
     try {
-      const res = await fetch(`/admin/api/krishi-bank?type=${type}&refId=${encodeURIComponent(refId)}`, { method: "DELETE", headers: authHeaders() });
+      const res = await fetch(`/admin/api/krishi-bank?type=${type}&refId=${encodeURIComponent(refId)}`, { method: "DELETE" });
       if (res.ok) load();
     } catch (err) {
       console.error("Error removing listing:", err);
     }
+  };
+
+  const setApproved = async (refId: string, approved: boolean) => {
+    const res = await fetch("/admin/api/krishi-bank", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refId, approved }),
+    });
+    if (res.ok) setBuyers((prev) => prev.map((b) => (b.refId === refId ? { ...b, approved } : b)));
+    else window.alert("Could not update this buyer. Please try again.");
   };
 
   if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
@@ -67,7 +73,8 @@ function KrishiBankContent() {
       <h1 style={{ fontSize: "26px", margin: "0 0 6px" }}>🌾 Krishi Bank ({farmers.length + buyers.length})</h1>
       <p style={{ color: "#6B7280", fontSize: "13.5px", margin: "0 0 20px" }}>
         Farmer produce listings and buyer requests submitted through the public site. When a farmer lists
-        produce, matching buyers are texted automatically — the SMS column shows whether that actually went out.
+        produce, matching buyers you have approved are texted automatically. Call a new buyer to confirm the number
+        is really theirs before approving it.
       </p>
 
       <div style={{ display: "flex", gap: "8px", marginBottom: "20px" }}>
@@ -146,6 +153,14 @@ function KrishiBankContent() {
               <div style={{ fontSize: "13.5px", color: "#14181D", marginBottom: "6px" }}>{row.qty} · {row.city}</div>
               <div style={{ fontSize: "12.5px", color: "#6B7280" }}>
                 📞 {row.phone} &nbsp;·&nbsp; {new Date(row.createdAt).toLocaleDateString()}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "12px" }}>
+                <span style={{ fontSize: "11.5px", fontWeight: 600, padding: "4px 10px", borderRadius: "999px", background: row.approved ? "#E3F4EA" : "#FEF3D9", color: row.approved ? "#1F8A50" : "#9A6A00" }}>
+                  {row.approved ? "Approved for SMS" : "Waiting for approval"}
+                </span>
+                <button onClick={() => setApproved(row.refId, !row.approved)} style={{ padding: "6px 12px", borderRadius: "6px", fontSize: "12.5px", cursor: "pointer", border: "1px solid #E1E7EC", background: "white", color: "#454B52" }}>
+                  {row.approved ? "Stop SMS" : "Approve"}
+                </button>
               </div>
             </div>
           ))}

@@ -1,94 +1,51 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAdminFromRequest } from "@/lib/admin/auth";
+import { adminRoute } from "@/lib/admin/handler";
+import { audit } from "@/lib/admin/auth";
+import { refIdParam } from "@/lib/admin/query";
 import { genRefId } from "@/lib/refId";
 import { EVENT_KINDS } from "@/content/eventKinds";
+import { readJson, type Body } from "@/lib/security/request";
+import { Invalid, oneOf, text } from "@/lib/security/validate";
 
-const VALID_KINDS = new Set(EVENT_KINDS.map((k) => k.id));
+const KIND_IDS = EVENT_KINDS.map((k) => k.id as string);
 
-const REQUIRED_FIELDS = ["date", "titleNe", "titleEn", "timeNe", "timeEn", "locNe", "locEn", "kind"];
-
-function firstMissingField(body: Record<string, unknown>): string | null {
-  for (const f of REQUIRED_FIELDS) {
-    if (!body[f]) return f;
-  }
-  return null;
+function eventData(b: Body) {
+  const date = text(b, "date", 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new Invalid("date");
+  return {
+    date,
+    titleNe: text(b, "titleNe", 200), titleEn: text(b, "titleEn", 200),
+    timeNe: text(b, "timeNe", 80), timeEn: text(b, "timeEn", 80),
+    locNe: text(b, "locNe", 200), locEn: text(b, "locEn", 200),
+    kind: oneOf(b, "kind", KIND_IDS),
+  };
 }
 
-export async function GET(req: NextRequest) {
-  if (!getAdminFromRequest(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  try {
-    const rows = await prisma.event.findMany({ orderBy: { date: "asc" } });
-    return NextResponse.json(rows);
-  } catch (err) {
-    console.error("[admin/events] GET error:", err);
-    return NextResponse.json({ error: "server_error" }, { status: 503 });
-  }
-}
+export const GET = adminRoute("events", async () =>
+  NextResponse.json(await prisma.event.findMany({ orderBy: { date: "asc" } }))
+);
 
-export async function POST(req: NextRequest) {
-  if (!getAdminFromRequest(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  const body = await req.json().catch(() => ({}));
-  const missing = firstMissingField(body);
-  if (missing) return NextResponse.json({ error: `missing_field:${missing}` }, { status: 400 });
-  if (!VALID_KINDS.has(body.kind)) {
-    return NextResponse.json({ error: "invalid_value:kind" }, { status: 400 });
-  }
+export const POST = adminRoute("events", async (req, admin) => {
+  const r = await readJson(req);
+  if ("res" in r) return r.res;
+  const created = await prisma.event.create({ data: { refId: genRefId("EV"), ...eventData(r.body) } });
+  await audit(admin, "events.create", created.refId);
+  return NextResponse.json(created);
+});
 
-  try {
-    const { date, titleNe, titleEn, timeNe, timeEn, locNe, locEn, kind } = body;
-    const created = await prisma.event.create({
-      data: { refId: genRefId("EV"), date, titleNe, titleEn, timeNe, timeEn, locNe, locEn, kind },
-    });
-    return NextResponse.json(created);
-  } catch (err) {
-    console.error("[admin/events] POST error:", err);
-    return NextResponse.json({ error: "server_error" }, { status: 503 });
-  }
-}
+export const PUT = adminRoute("events", async (req, admin) => {
+  const r = await readJson(req);
+  if ("res" in r) return r.res;
+  const refId = text(r.body, "refId", 40);
+  const updated = await prisma.event.update({ where: { refId }, data: eventData(r.body) });
+  await audit(admin, "events.update", refId);
+  return NextResponse.json(updated);
+});
 
-export async function PUT(req: NextRequest) {
-  if (!getAdminFromRequest(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  const body = await req.json().catch(() => ({}));
-  const { refId, ...fields } = body;
-  if (!refId) return NextResponse.json({ error: "missing_refId" }, { status: 400 });
-  const missing = firstMissingField(fields);
-  if (missing) return NextResponse.json({ error: `missing_field:${missing}` }, { status: 400 });
-  if (!VALID_KINDS.has(fields.kind)) {
-    return NextResponse.json({ error: "invalid_value:kind" }, { status: 400 });
-  }
-
-  try {
-    const { date, titleNe, titleEn, timeNe, timeEn, locNe, locEn, kind } = fields;
-    const updated = await prisma.event.update({
-      where: { refId },
-      data: { date, titleNe, titleEn, timeNe, timeEn, locNe, locEn, kind },
-    });
-    return NextResponse.json(updated);
-  } catch (err) {
-    console.error("[admin/events] PUT error:", err);
-    return NextResponse.json({ error: "server_error" }, { status: 503 });
-  }
-}
-
-export async function DELETE(req: NextRequest) {
-  if (!getAdminFromRequest(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  const refId = new URL(req.url).searchParams.get("refId");
-  if (!refId) return NextResponse.json({ error: "missing_refId" }, { status: 400 });
-
-  try {
-    await prisma.event.delete({ where: { refId } });
-    return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error("[admin/events] DELETE error:", err);
-    return NextResponse.json({ error: "server_error" }, { status: 503 });
-  }
-}
+export const DELETE = adminRoute("events", async (req, admin) => {
+  const refId = refIdParam(req);
+  await prisma.event.delete({ where: { refId } });
+  await audit(admin, "events.delete", refId);
+  return NextResponse.json({ success: true });
+});

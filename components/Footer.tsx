@@ -1,7 +1,7 @@
 "use client";
 
 import { STR, useLang, lt, BiString } from "@/lib/i18n";
-import { MP_DATA, CV, SOCIALS } from "@/content/mp";
+import { useSite } from "@/lib/site";
 import Icon from "./Icon";
 import SocialIcon from "./SocialIcon";
 
@@ -50,6 +50,7 @@ function FooterCol({ title, items }: { title: string; items: [BiString, string][
 }
 
 export default function Footer() {
+  const { mp: MP_DATA, cv: CV, socials: SOCIALS } = useSite();
   const { lang, t } = useLang();
   return (
     <footer

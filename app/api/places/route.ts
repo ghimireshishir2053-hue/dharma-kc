@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { logError } from "@/lib/security/request";
 import { PLACES_SEED } from "@/content/placesSeed";
 
 function fallbackPlaces(): Record<string, unknown> {
@@ -16,6 +17,8 @@ function fallbackPlaces(): Record<string, unknown> {
   }
   return places;
 }
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -44,7 +47,7 @@ export async function GET() {
   } catch (err) {
     // Database not reachable yet (e.g. DATABASE_URL unset) — serve the real,
     // already-verified places directly rather than showing an empty section.
-    console.error("[places] GET error, serving bundled fallback:", err);
+    logError("places", err);
     return NextResponse.json(fallbackPlaces());
   }
 }

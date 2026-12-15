@@ -8,6 +8,8 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
+import { SiteProvider } from "@/lib/site";
+import { siteValuesOrDefaults } from "@/lib/siteContent.server";
 import MobileTabBar from "@/components/MobileTabBar";
 
 const spaceGrotesk = Space_Grotesk({
@@ -57,11 +59,15 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({
+// Saving in the admin portal refreshes pages at once; this is the safety net.
+export const revalidate = 300;
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const site = await siteValuesOrDefaults();
   return (
     <html
       lang="ne"
@@ -69,8 +75,10 @@ export default function RootLayout({
     >
       <body>
         <LangProvider>
-          <div className="page">{children}</div>
-          <MobileTabBar />
+          <SiteProvider values={site}>
+            <div className="page">{children}</div>
+            <MobileTabBar />
+          </SiteProvider>
         </LangProvider>
       </body>
     </html>

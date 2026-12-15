@@ -123,8 +123,6 @@ export type Grievance = {
   id: string;
   kindNe: string;
   kindEn: string;
-  summaryNe: string;
-  summaryEn: string;
   statusNe: string;
   statusEn: string;
   days: number;

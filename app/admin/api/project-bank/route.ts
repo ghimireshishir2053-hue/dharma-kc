@@ -1,39 +1,32 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAdminFromRequest } from "@/lib/admin/auth";
+import { adminRoute } from "@/lib/admin/handler";
+import { audit } from "@/lib/admin/auth";
+import { readJson } from "@/lib/security/request";
+import { oneOf, text } from "@/lib/security/validate";
+import { olderThan, PAGE_SIZE, refIdParam } from "@/lib/admin/query";
 
-const VALID_STATUS = new Set(["new", "under_review", "approved", "rejected"]);
+const STATUSES = ["new", "under_review", "approved", "rejected"] as const;
 
-export async function GET(req: NextRequest) {
-  if (!getAdminFromRequest(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  try {
-    const rows = await prisma.projectRequest.findMany({ orderBy: { createdAt: "desc" } });
-    return NextResponse.json(rows);
-  } catch (err) {
-    console.error("[admin/project-bank] GET error:", err);
-    return NextResponse.json({ error: "server_error" }, { status: 503 });
-  }
-}
+export const GET = adminRoute("project-bank", async (req) =>
+  NextResponse.json(
+    await prisma.projectRequest.findMany({ where: olderThan(req), orderBy: { createdAt: "desc" }, take: PAGE_SIZE })
+  )
+);
 
-export async function PUT(req: NextRequest) {
-  if (!getAdminFromRequest(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  const body = await req.json().catch(() => ({}));
-  const { refId, status } = body as Record<string, string>;
-  if (!refId || !VALID_STATUS.has(status)) {
-    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
-  }
-  try {
-    const updated = await prisma.projectRequest.update({
-      where: { refId },
-      data: { status: status as "new" | "under_review" | "approved" | "rejected" },
-    });
-    return NextResponse.json(updated);
-  } catch (err) {
-    console.error("[admin/project-bank] PUT error:", err);
-    return NextResponse.json({ error: "server_error" }, { status: 503 });
-  }
-}
+export const PUT = adminRoute("project-bank", async (req, admin) => {
+  const r = await readJson(req);
+  if ("res" in r) return r.res;
+  const refId = text(r.body, "refId", 40);
+  const status = oneOf(r.body, "status", STATUSES);
+  const updated = await prisma.projectRequest.update({ where: { refId }, data: { status } });
+  await audit(admin, `project-bank.status:${status}`, refId);
+  return NextResponse.json(updated);
+});
+
+export const DELETE = adminRoute("project-bank", async (req, admin) => {
+  const refId = refIdParam(req);
+  await prisma.projectRequest.delete({ where: { refId } });
+  await audit(admin, "project-bank.delete", refId);
+  return NextResponse.json({ success: true });
+});

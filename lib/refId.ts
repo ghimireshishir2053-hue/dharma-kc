@@ -1,9 +1,12 @@
 import crypto from "crypto";
 
-// 8 hex chars (~4.3 billion combinations) — unlike a short random digit
-// suffix, this isn't practically guessable, which matters for anything a
-// citizen uses to look up their own submission (e.g. grievance tracking).
+// No 0/O, 1/I/L or U, so an ID survives being read out over the phone.
+const ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+// 12 symbols, about 59 bits. Citizens use these to look up their own
+// submission, so they must not be guessable (lookups are rate limited too).
 export function genRefId(prefix: string): string {
-  const suffix = crypto.randomBytes(4).toString("hex").toUpperCase();
-  return `${prefix}-2082-${suffix}`;
+  let s = "";
+  while (s.length < 12) s += ALPHABET[crypto.randomInt(ALPHABET.length)];
+  return `${prefix}-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
 }

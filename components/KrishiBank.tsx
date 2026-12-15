@@ -6,6 +6,7 @@ import { STR, useLang } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { PRODUCE_TYPES } from "@/content/produceTypes";
 import type { ProduceId } from "@/lib/types";
+import FormError from "./FormError";
 import Icon from "./Icon";
 import SectionHead from "./SectionHead";
 
@@ -128,10 +129,12 @@ export default function KrishiBank() {
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [notifiedCount, setNotifiedCount] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
     try {
       const body = role === "farmer" ? { role, ...farmerForm } : { role, ...buyerForm };
       const res = await fetch("/api/krishi-bank", {
@@ -146,7 +149,12 @@ export default function KrishiBank() {
         setFarmerForm(emptyFarmer);
         setBuyerForm(emptyBuyer);
         setTimeout(() => { setSubmitted(null); setNotifiedCount(null); }, 9000);
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "server_error");
       }
+    } catch {
+      setError("network_error");
     } finally {
       setSubmitting(false);
     }
@@ -170,7 +178,7 @@ export default function KrishiBank() {
         <div style={{ display: "flex", gap: 10, marginBottom: 24 }}>
           <button
             type="button"
-            onClick={() => setRole("farmer")}
+            onClick={() => { setRole("farmer"); setError(null); }}
             className="btn"
             style={{
               flex: 1, justifyContent: "center", padding: "18px 20px", fontSize: 16, fontWeight: 600,
@@ -184,7 +192,7 @@ export default function KrishiBank() {
           </button>
           <button
             type="button"
-            onClick={() => setRole("buyer")}
+            onClick={() => { setRole("buyer"); setError(null); }}
             className="btn"
             style={{
               flex: 1, justifyContent: "center", padding: "18px 20px", fontSize: 16, fontWeight: 600,
@@ -220,7 +228,7 @@ export default function KrishiBank() {
                 <div style={{ color: "var(--ink-muted)", fontSize: 13, maxWidth: 420, margin: "0 auto" }}>
                   {role === "farmer" ? t(STR.kbSuccessNoteFarmer) : t(STR.kbSuccessNoteBuyer)}
                 </div>
-                {role === "farmer" && notifiedCount !== null && (
+                {role === "farmer" && !!notifiedCount && (
                   <div
                     className="mono"
                     style={{
@@ -275,6 +283,7 @@ export default function KrishiBank() {
                     <input value={farmerForm.price} onChange={(e) => setFarmerForm({ ...farmerForm, price: e.target.value })} placeholder={t(STR.kbPricePh)} />
                   </Field>
                 </div>
+                <FormError code={error} />
                 <button type="submit" disabled={submitting || !farmerForm.produce} className="btn btn-primary" style={{ marginTop: 20 }}>
                   {t(STR.kbSubmitFarmer)} <Icon name="arrow-right" size={14} />
                 </button>
@@ -308,6 +317,7 @@ export default function KrishiBank() {
                     />
                   </Field>
                 )}
+                <FormError code={error} />
                 <button type="submit" disabled={submitting || !buyerForm.produce} className="btn btn-primary" style={{ marginTop: 4 }}>
                   {t(STR.kbSubmitBuyer)} <Icon name="arrow-right" size={14} />
                 </button>

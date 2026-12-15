@@ -34,12 +34,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function authHeaders() {
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}`,
-  };
-}
+const JSON_HEADERS = { "Content-Type": "application/json" };
 
 function EventsContent() {
   const [rows, setRows] = useState<EventRow[]>([]);
@@ -55,7 +50,7 @@ function EventsContent() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/admin/api/events", { headers: authHeaders() });
+      const res = await fetch("/admin/api/events");
       if (res.ok) setRows(await res.json());
     } catch (err) {
       console.error("Error loading events:", err);
@@ -86,7 +81,7 @@ function EventsContent() {
     try {
       const res = await fetch("/admin/api/events", {
         method: editingRefId ? "PUT" : "POST",
-        headers: authHeaders(),
+        headers: JSON_HEADERS,
         body: JSON.stringify(editingRefId ? { ...formData, refId: editingRefId } : formData),
       });
       if (res.ok) {
@@ -107,7 +102,7 @@ function EventsContent() {
   const handleDelete = async (refId: string) => {
     if (!window.confirm("Delete this event?")) return;
     try {
-      const res = await fetch(`/admin/api/events?refId=${encodeURIComponent(refId)}`, { method: "DELETE", headers: authHeaders() });
+      const res = await fetch(`/admin/api/events?refId=${encodeURIComponent(refId)}`, { method: "DELETE" });
       if (res.ok) load();
     } catch (err) {
       console.error("Error deleting event:", err);
@@ -184,7 +179,7 @@ function EventsContent() {
           )}
 
           <div style={{ display: "grid", gap: "20px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "15px" }}>
               <Field label="Date (drives the calendar grid placement)">
                 <input type="date" value={formData.date} onChange={(e) => setFormData({ ...formData, date: e.target.value })} style={inputStyle} />
               </Field>
@@ -196,7 +191,7 @@ function EventsContent() {
               </Field>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
               <Field label="Title (English)">
                 <input value={formData.titleEn} onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })} placeholder="Event title in English" style={inputStyle} />
               </Field>

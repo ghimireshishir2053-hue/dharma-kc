@@ -1,0 +1,8 @@
+#!/bin/sh
+# Manage admin portal accounts: dharmakc-admin set|remove <username>, or list
+set -e
+set -a
+. /etc/dharmakc.env
+set +a
+cd /opt/dharmakc/app
+exec node_modules/.bin/tsx scripts/admin-user.ts "$@"

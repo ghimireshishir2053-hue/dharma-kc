@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { STR, useLang, lt } from "@/lib/i18n";
-import { MP_DATA } from "@/content/mp";
+import { useSite } from "@/lib/site";
 import Icon from "./Icon";
 
 export default function Nav() {
+  const { mp: MP_DATA } = useSite();
   const { lang, setLang, t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

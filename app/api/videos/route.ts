@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { logError } from "@/lib/security/request";
 import { VIDEOS_SEED } from "@/content/videosSeed";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -19,7 +22,7 @@ export async function GET() {
   } catch (err) {
     // Database not reachable yet (e.g. DATABASE_URL unset) — serve the real,
     // already-verified videos directly rather than showing an empty section.
-    console.error("[videos] GET error, serving bundled fallback:", err);
+    logError("videos", err);
     const videos = VIDEOS_SEED.map((v) => ({
       id: v.refId,
       titleNe: v.titleNe,

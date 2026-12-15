@@ -6,6 +6,7 @@ import Link from "next/link";
 
 const NAV = [
   { href: "/admin/dashboard", label: "Dashboard", icon: "📊" },
+  { href: "/admin/content", label: "Site content", icon: "✏️" },
   { href: "/admin/grievances", label: "Grievances", icon: "📩" },
   { href: "/admin/project-bank", label: "Project Bank", icon: "🏗️" },
   { href: "/admin/diaspora", label: "Diaspora", icon: "🌐" },
@@ -14,6 +15,7 @@ const NAV = [
   { href: "/admin/places", label: "Places & Attractions", icon: "📍" },
   { href: "/admin/videos", label: "Videos", icon: "🎬" },
   { href: "/admin/projects", label: "Projects", icon: "📋" },
+  { href: "/admin/account", label: "Account & activity", icon: "🔑" },
 ];
 
 export function ProtectedAdminLayout({ children }: { children: React.ReactNode }) {
@@ -22,28 +24,38 @@ export function ProtectedAdminLayout({ children }: { children: React.ReactNode }
   const router = useRouter();
   const pathname = usePathname();
 
+  // This only decides what to show. Every admin endpoint checks the session itself.
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
-    if (!token) {
-      router.push("/admin");
-    } else {
-      setIsAuthenticated(true);
-    }
-    setLoading(false);
+    fetch("/admin/api/session")
+      .then((res) => {
+        if (res.ok) setIsAuthenticated(true);
+        else router.replace("/admin");
+      })
+      .catch(() => router.replace("/admin"))
+      .finally(() => setLoading(false));
   }, [router]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("admin_token");
-    router.push("/admin");
+  const handleLogout = async () => {
+    const res = await fetch("/admin/api/logout", { method: "POST" }).catch(() => null);
+    if (res?.ok) router.replace("/admin");
+    else window.alert("Could not log out. Please try again.");
   };
 
   if (loading) return <div style={{ padding: "20px", textAlign: "center", fontFamily: "system-ui, sans-serif" }}>Loading...</div>;
   if (!isAuthenticated) return null;
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", background: "#F3F6F9", fontFamily: "system-ui, sans-serif" }}>
+    <div className="admin-shell" style={{ minHeight: "100vh", display: "flex", background: "#F3F6F9", fontFamily: "system-ui, sans-serif" }}>
+      <style>{`
+        @media (max-width: 800px) {
+          .admin-shell { flex-direction: column; }
+          .admin-side { position: static !important; width: auto !important; height: auto !important; }
+          .admin-side nav { flex-direction: row !important; flex-wrap: wrap; }
+          .admin-main { margin-left: 0 !important; padding: 20px 16px !important; }
+        }
+      `}</style>
       {/* Sidebar */}
-      <div style={{ width: "240px", background: "#14181D", color: "white", padding: "20px 14px", position: "fixed", height: "100vh", overflowY: "auto", display: "flex", flexDirection: "column" }}>
+      <div className="admin-side" style={{ width: "240px", background: "#14181D", color: "white", padding: "20px 14px", position: "fixed", height: "100vh", overflowY: "auto", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 6px", marginBottom: "28px" }}>
           <div style={{ width: 30, height: 30, borderRadius: 8, background: "#0094DA", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 15 }}>ध</div>
           <span style={{ fontSize: "15px", fontWeight: 600 }}>Admin</span>
@@ -101,7 +113,7 @@ export function ProtectedAdminLayout({ children }: { children: React.ReactNode }
       </div>
 
       {/* Main Content */}
-      <div style={{ flex: 1, marginLeft: "240px", padding: "32px" }}>{children}</div>
+      <div className="admin-main" style={{ flex: 1, minWidth: 0, marginLeft: "240px", padding: "32px" }}>{children}</div>
     </div>
   );
 }

@@ -19,7 +19,6 @@ type RequestRow = {
   org: string | null;
   responsible: string | null;
   message: string;
-  attachment: string | null;
   status: "new" | "under_review" | "approved" | "rejected";
   createdAt: string;
 };
@@ -33,16 +32,13 @@ const STATUS_META: Record<RequestRow["status"], { label: string; bg: string; col
 
 const STATUSES: RequestRow["status"][] = ["new", "under_review", "approved", "rejected"];
 
-function authHeaders() {
-  return {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("admin_token") || ""}`,
-  };
-}
+const PAGE_SIZE = 200; // matches lib/admin/query.ts
+const JSON_HEADERS = { "Content-Type": "application/json" };
 
 function ProjectBankContent() {
   const [rows, setRows] = useState<RequestRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [more, setMore] = useState(false);
   const [filter, setFilter] = useState<"all" | RequestRow["status"]>("all");
 
   useEffect(() => { load(); }, []);
@@ -50,8 +46,12 @@ function ProjectBankContent() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/admin/api/project-bank", { headers: authHeaders() });
-      if (res.ok) setRows(await res.json());
+      const res = await fetch("/admin/api/project-bank");
+      if (res.ok) {
+        const data = await res.json();
+        setRows(data);
+        setMore(data.length === PAGE_SIZE);
+      }
     } catch (err) {
       console.error("Error loading project requests:", err);
     } finally {
@@ -62,11 +62,28 @@ function ProjectBankContent() {
   const setStatus = async (refId: string, status: RequestRow["status"]) => {
     setRows((prev) => prev.map((r) => (r.refId === refId ? { ...r, status } : r)));
     try {
-      await fetch("/admin/api/project-bank", { method: "PUT", headers: authHeaders(), body: JSON.stringify({ refId, status }) });
+      const res = await fetch("/admin/api/project-bank", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ refId, status }) });
+      if (!res.ok) load();
     } catch (err) {
       console.error("Error updating request:", err);
       load();
     }
+  };
+
+  const loadOlder = async () => {
+    const last = rows[rows.length - 1];
+    const res = await fetch(`/admin/api/project-bank?before=${encodeURIComponent(last.createdAt)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    setRows((prev) => [...prev, ...data]);
+    setMore(data.length === PAGE_SIZE);
+  };
+
+  const remove = async (refId: string) => {
+    if (!window.confirm(`Permanently delete ${refId}? This cannot be undone.`)) return;
+    const res = await fetch(`/admin/api/project-bank?refId=${encodeURIComponent(refId)}`, { method: "DELETE" });
+    if (res.ok) setRows((prev) => prev.filter((r) => r.refId !== refId));
+    else window.alert("Could not delete this record. Please try again.");
   };
 
   const visible = filter === "all" ? rows : rows.filter((r) => r.status === filter);
@@ -133,7 +150,6 @@ function ProjectBankContent() {
                 </div>
                 <div style={{ fontSize: "12.5px", color: "#6B7280", marginBottom: "14px" }}>
                   👤 {row.name} &nbsp;·&nbsp; 📞 {row.phone}
-                  {row.attachment && <> &nbsp;·&nbsp; 📎 {row.attachment}</>}
                   &nbsp;·&nbsp; {new Date(row.createdAt).toLocaleDateString()}
                 </div>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -153,11 +169,19 @@ function ProjectBankContent() {
                       Mark {STATUS_META[s].label}
                     </button>
                   ))}
+                  <button onClick={() => remove(row.refId)} style={{ marginLeft: "auto", background: "none", border: "none", color: "#B23A3A", cursor: "pointer", fontSize: "12.5px" }}>
+                    Delete
+                  </button>
                 </div>
               </div>
             );
           })}
         </div>
+      )}
+      {more && (
+        <button onClick={loadOlder} style={{ marginTop: "16px", padding: "10px 18px", borderRadius: "8px", border: "1px solid #E1E7EC", background: "white", cursor: "pointer", fontSize: "13px" }}>
+          Load older
+        </button>
       )}
     </div>
   );

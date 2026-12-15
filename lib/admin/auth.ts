@@ -1,67 +1,59 @@
 import crypto from "crypto";
+import type { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { isSameOrigin, logError } from "@/lib/security/request";
 
-// Real admin auth: HMAC-SHA256-signed, expiring tokens — not a session store,
-// not OAuth, just a single admin account gated properly. Requires
-// ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_TOKEN_SECRET to be set; there is no
-// insecure default fallback.
+// Server-side admin sessions: a random token in an HttpOnly cookie, with only
+// its hash stored. Logging out or changing a password ends sessions at once.
 
-const TOKEN_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
+const SESSION_MS = 8 * 60 * 60 * 1000;
+const PROD = process.env.NODE_ENV === "production";
+// The __Host- prefix makes browsers insist on Secure, Path=/ and no Domain.
+export const COOKIE = PROD ? "__Host-admin_session" : "admin_session";
 
-export function isAdminAuthConfigured(): boolean {
-  return Boolean(process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD && process.env.ADMIN_TOKEN_SECRET);
+const cookieOptions = { httpOnly: true, secure: PROD, sameSite: "strict" as const, path: "/" };
+const hash = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
+
+export type Admin = { id: string; username: string };
+
+export async function startSession(userId: string, res: NextResponse) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  await prisma.adminSession.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  await prisma.adminSession.create({
+    data: { tokenHash: hash(token), userId, expiresAt: new Date(Date.now() + SESSION_MS) },
+  });
+  res.cookies.set(COOKIE, token, { ...cookieOptions, maxAge: SESSION_MS / 1000 });
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
+export async function endSession(req: NextRequest, res: NextResponse) {
+  const token = req.cookies.get(COOKIE)?.value;
+  if (token) await prisma.adminSession.deleteMany({ where: { tokenHash: hash(token) } });
+  res.cookies.set(COOKIE, "", { ...cookieOptions, maxAge: 0 });
 }
 
-function sign(payload: string): string | null {
-  const secret = process.env.ADMIN_TOKEN_SECRET;
-  if (!secret) return null;
-  return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
-}
-
-export function validateAdminCredentials(username: string, password: string): boolean {
-  const expectedUser = process.env.ADMIN_USERNAME;
-  const expectedPass = process.env.ADMIN_PASSWORD;
-  if (!expectedUser || !expectedPass) return false;
-  return timingSafeEqual(username, expectedUser) && timingSafeEqual(password, expectedPass);
-}
-
-export function getAdminToken(username: string, password: string): string | null {
-  if (!validateAdminCredentials(username, password)) return null;
-  const payload = `${username}:${Date.now() + TOKEN_TTL_MS}`;
-  const sig = sign(payload);
-  if (!sig) return null;
-  return `${Buffer.from(payload).toString("base64url")}.${sig}`;
-}
-
-export function validateAdminToken(token: string): boolean {
+/**
+ * The signed-in admin, or null. Async: always `await` it. Writes must also come
+ * from this site, because the browser attaches the cookie automatically.
+ */
+export async function currentAdmin(req: NextRequest): Promise<Admin | null> {
+  if (req.method !== "GET" && req.method !== "HEAD" && !isSameOrigin(req)) return null;
+  const token = req.cookies.get(COOKIE)?.value;
+  if (!token) return null;
   try {
-    const [payloadB64, sig] = token.split(".");
-    if (!payloadB64 || !sig) return false;
-    const payload = Buffer.from(payloadB64, "base64url").toString("utf-8");
-    const expectedSig = sign(payload);
-    if (!expectedSig || !timingSafeEqual(sig, expectedSig)) return false;
-
-    const [username, expiresStr] = payload.split(":");
-    const expectedUser = process.env.ADMIN_USERNAME;
-    if (!expectedUser || username !== expectedUser) return false;
-
-    const expires = Number(expiresStr);
-    if (!Number.isFinite(expires) || Date.now() > expires) return false;
-
-    return true;
-  } catch {
-    return false;
+    const s = await prisma.adminSession.findUnique({ where: { tokenHash: hash(token) }, include: { user: true } });
+    if (!s || s.expiresAt < new Date()) return null;
+    return { id: s.user.id, username: s.user.username };
+  } catch (err) {
+    logError("admin/session", err);
+    return null;
   }
 }
 
-export function getAdminFromRequest(req: Request): boolean {
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return false;
-  return validateAdminToken(authHeader.slice(7));
+/** Records who changed what. Never store personal data in `target`. */
+export async function audit(admin: Pick<Admin, "username">, action: string, target?: string) {
+  try {
+    await prisma.adminAudit.create({ data: { username: admin.username, action, target } });
+  } catch (err) {
+    logError("admin/audit", err);
+  }
 }

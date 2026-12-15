@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { logError } from "@/lib/security/request";
 
 // Public read of admin-entered calendar events only — no placeholder fallback.
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const rows = await prisma.event.findMany({ orderBy: { date: "asc" } });
@@ -18,7 +21,7 @@ export async function GET() {
     }));
     return NextResponse.json(events);
   } catch (err) {
-    console.error("[events] GET error:", err);
+    logError("events", err);
     return NextResponse.json([]);
   }
 }
