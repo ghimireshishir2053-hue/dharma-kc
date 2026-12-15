@@ -70,6 +70,7 @@ export const STR: Record<string, BiString> = {
   calSubtitle:    { ne: "सांसद धर्मराज के.सी.को दैनिक तालिका र सार्वजनिक कार्यक्रमहरू", en: "Hon. Dharma Raj K.C.'s public schedule and daily engagements" },
   calToday:       { ne: "आज", en: "Today" },
   calNoEvents:    { ne: "यो मितिमा कुनै कार्यक्रम छैन", en: "No events on this date" },
+  calHasEvent:    { ne: "कार्यक्रम भएको दिन", en: "Day with an event" },
   calUpcoming:    { ne: "आगामी कार्यक्रम", en: "Upcoming events" },
   calPast:        { ne: "सम्पन्न कार्यक्रम", en: "Past events" },
   calMorePast:    { ne: "थप पुराना कार्यक्रम हेर्नुहोस्", en: "Show older events" },

@@ -14,6 +14,9 @@ import Icon from "./Icon";
 import SectionHead from "./SectionHead";
 
 const PAST_STEP = 6;
+// Bright amber with dark text: stands out from the blue "today" outline.
+const EVENT_COLOR = "#FFB300";
+const EVENT_INK = "#14181D";
 
 function EventList({ title, events, onPick }: { title: string; events: EventItem[]; onPick: (day: BsYMD) => void }) {
   const { lang } = useLang();
@@ -152,6 +155,8 @@ export default function BsCalendar() {
                     <button
                       key={date}
                       onClick={() => setSelected(cell)}
+                      aria-pressed={selectedCell}
+                      aria-label={hasEvents ? `${date}, ${t(STR.calHasEvent)}` : undefined}
                       style={{
                         position: "relative",
                         aspectRatio: "1",
@@ -162,25 +167,28 @@ export default function BsCalendar() {
                         justifyContent: "center",
                         fontSize: 14,
                         fontFamily: "var(--f-mono)",
-                        background: selectedCell ? "var(--ink)" : isToday(cell) ? "#0094da1f" : "transparent",
-                        color: selectedCell ? "var(--bg)" : "var(--ink)",
-                        border: isToday(cell) && !selectedCell ? "1px solid var(--accent)" : "1px solid transparent",
+                        fontWeight: hasEvents ? 700 : 400,
+                        background: hasEvents ? EVENT_COLOR : selectedCell ? "var(--ink)" : isToday(cell) ? "#0094da1f" : "transparent",
+                        color: hasEvents ? EVENT_INK : selectedCell ? "var(--bg)" : "var(--ink)",
+                        border: `2px solid ${selectedCell ? "var(--ink)" : isToday(cell) ? "var(--accent)" : "transparent"}`,
                         transition: "all .15s",
                       }}
                     >
                       {date}
-                      {hasEvents && (
-                        <span
-                          style={{
-                            position: "absolute", bottom: 6,
-                            width: 4, height: 4, borderRadius: "50%",
-                            background: selectedCell ? "var(--bg)" : "var(--accent)",
-                          }}
-                        />
-                      )}
                     </button>
                   );
                 })}
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 18, marginTop: 18, fontSize: 13, color: "var(--ink-dim)" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ width: 16, height: 16, borderRadius: 4, background: EVENT_COLOR }} />
+                  {t(STR.calHasEvent)}
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ width: 16, height: 16, borderRadius: 4, border: "2px solid var(--accent)", background: "#0094da1f" }} />
+                  {t(STR.calToday)}
+                </span>
               </div>
             </div>
 
