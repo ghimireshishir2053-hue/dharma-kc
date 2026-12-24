@@ -1,6 +1,6 @@
 # Dharma K.C. — MP Portal
 
-Official portal for **Hon. Dharma Raj K.C.**, Member of Parliament, Lamjung, House of Representatives, Nepal.
+Official portal for **Hon. Dharma K.C.**, Member of Parliament, Lamjung, House of Representatives, Nepal.
 
 ## Stack
 

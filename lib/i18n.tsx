@@ -75,7 +75,7 @@ export const STR: Record<string, BiString> = {
   navCalendar:    { ne: "आजको कार्यक्रम", en: "Today's Program" },
 
   calTitle:       { ne: "कार्यक्रम क्यालेन्डर", en: "Program Calendar" },
-  calSubtitle:    { ne: "सांसद धर्मराज के.सी.को दैनिक तालिका र सार्वजनिक कार्यक्रमहरू", en: "Hon. Dharma Raj K.C.'s public schedule and daily engagements" },
+  calSubtitle:    { ne: "सांसद धर्म के.सी.को दैनिक तालिका र सार्वजनिक कार्यक्रमहरू", en: "Hon. Dharma K.C.'s public schedule and daily engagements" },
   calToday:       { ne: "आज", en: "Today" },
   calNoEvents:    { ne: "यो मितिमा कुनै कार्यक्रम छैन", en: "No events on this date" },
   calHasEvent:    { ne: "कार्यक्रम भएको दिन", en: "Day with an event" },
@@ -122,7 +122,7 @@ export const STR: Record<string, BiString> = {
 
   videosKicker: { ne: "भाषण र अन्तर्वार्ता",        en: "Talks & interviews" },
   videosTitle:  { ne: "भिडियो",                     en: "Videos" },
-  videosSub:    { ne: "सांसद धर्मराज के.सी.का सामाजिक सञ्जालमा प्रकाशित भाषण र अन्तर्वार्ता।", en: "Talks and interviews by MP Dharma Raj K.C. published across social media." },
+  videosSub:    { ne: "सांसद धर्म के.सी.का सामाजिक सञ्जालमा प्रकाशित भाषण र अन्तर्वार्ता।", en: "Talks and interviews by MP Dharma K.C. published across social media." },
   videosWatch:  { ne: "हेर्नुहोस्",                  en: "Watch" },
   videosEmpty:  { ne: "भिडियो छिट्टै थपिनेछन्।",      en: "Videos will be added soon." },
 
@@ -139,7 +139,7 @@ export const STR: Record<string, BiString> = {
   grCategory:     { ne: "विषय वर्ग",                                          en: "Category" },
   grMessage:      { ne: "विवरण",                                              en: "Details" },
   grAttach:       { ne: "फाइल/पत्र संलग्न गर्नुहोस्",                          en: "Attach file / letter" },
-  grAttachHint:   { ne: "वैकल्पिक — हार्डकपी पत्र, फोटो वा PDF (अधिकतम १० MB)", en: "Optional — hardcopy letter, photo or PDF (max 10 MB)" },
+  grAttachHint:   { ne: "हार्डकपी पत्र, फोटो, PDF वा Word फाइल (अधिकतम १० MB)", en: "Hardcopy letter, photo, PDF or Word file (max 10 MB)" },
   grAttachRemove: { ne: "हटाउनुहोस्",                                         en: "Remove" },
   grSubmit:       { ne: "दर्ता गर्नुहोस्",                                     en: "Submit" },
   grTrack:        { ne: "दर्ता न. बाट खोज्नुहोस्",                             en: "Track by ID" },
@@ -149,13 +149,15 @@ export const STR: Record<string, BiString> = {
   grSuccessNote:  { ne: "यो नम्बर सुरक्षित राख्नुहोस्। यसबाट आफ्नो निवेदनको अवस्था हेर्न सकिन्छ।",     en: "Please keep this number. Our office uses it to find your submission." },
   grConfidential: { ne: "गुनासो दर्ता गर्ने व्यक्तिको पहिचान गोप्य राखिनेछ।",   en: "The identity of the person filing the grievance will be kept confidential." },
 
+  formEmail:      { ne: "इमेल",                                               en: "Email" },
+  formChooseFile: { ne: "फाइल छान्नुहोस्",                                    en: "Choose a file" },
   optional:       { ne: "वैकल्पिक",                                           en: "optional" },
 
   pbButton:       { ne: "परियोजना बैंक",                                      en: "Project Bank" },
   pbButtonSub:    { ne: "आफ्नो ठाउँको परियोजना दर्ता गरी बजेट माग्नुहोस्",     en: "Submit a project from your area & request funding" },
   pbKicker:       { ne: "परियोजना बैंक",                                      en: "Project Bank" },
   pbTitle:        { ne: "आफ्नो ठाउँको परियोजना दर्ता गर्नुहोस्",               en: "Submit a project from your area" },
-  pbSub:          { ne: "लमजुङका नागरिकहरूले आफ्नो वडा/पालिकाको आवश्यक परियोजना यहाँ दर्ता गरी सांसद धर्मराज के.सी. मार्फत सरकारबाट बजेट माग्न सक्नुहुन्छ।", en: "Lamjung citizens can register a project their ward/palika needs and request government funding through MP Dharma Raj K.C." },
+  pbSub:          { ne: "लमजुङका नागरिकहरूले आफ्नो वडा/पालिकाको आवश्यक परियोजना यहाँ दर्ता गरी सांसद धर्म के.सी. मार्फत सरकारबाट बजेट माग्न सक्नुहुन्छ।", en: "Lamjung citizens can register a project their ward/palika needs and request government funding through MP Dharma K.C." },
   pbProjTitle:    { ne: "परियोजनाको नाम",                                      en: "Project title" },
   pbProjTitlePh:  { ne: "जस्तै: राइनास–२ खानेपानी लिफ्ट योजना",                en: "e.g. Rainas-2 lift water supply scheme" },
   pbBudget:       { ne: "अनुमानित बजेट (रू.)",                                 en: "Estimated budget (NPR)" },
@@ -243,13 +245,13 @@ export const STR: Record<string, BiString> = {
   dlMessage:      { ne: "थप विवरण",                                          en: "Tell us more" },
   dlMessagePh:    { ne: "तपाईंको अनुभव, विशेषज्ञता वा योगदान गर्न चाहेको कुरा थप विस्तारमा लेख्नुहोस्…", en: "Share more about your experience, expertise, or how you'd like to contribute…" },
   dlCv:           { ne: "बायोडाटा/सीभी संलग्न गर्नुहोस्",                       en: "Attach CV / resume" },
-  dlCvHint:       { ne: "वैकल्पिक — PDF वा Word फाइल (अधिकतम १० MB)",           en: "Optional — PDF or Word file (max 10 MB)" },
+  dlCvHint:       { ne: "PDF वा Word फाइल (अधिकतम १० MB)",           en: "PDF or Word file (max 10 MB)" },
   dlSubmit:       { ne: "नेटवर्कमा जोडिनुहोस्",                                en: "Join the network" },
   dlSuccessTitle: { ne: "नेटवर्कमा जोडियो",                                    en: "Joined the network" },
   dlSuccessSub:   { ne: "तपाईंको सन्दर्भ नम्बर:",                              en: "Your reference ID:" },
   dlSuccessNote:  { ne: "सांसद कार्यालयले उपयुक्त अवसर आउँदा तपाईंलाई सम्पर्क गर्नेछ।", en: "The MP office will reach out when a relevant opportunity comes up." },
 
-  footerAddress:    { ne: "सांसद सम्पर्क कार्यालय · बेसीशहर–३, लमजुङ",   en: "MP Liaison Office · Besisahar-3, Lamjung" },
+  footerAddress:    { ne: "सांसद सम्पर्क कार्यालय · सुन्दरबजार–६, खत्रीठाँटी, लमजुङ",   en: "MP Liaison Office · Sundarbazar-6, Khatrithanti, Lamjung" },
   footerDisclaimer: { ne: "यो आधिकारिक पोर्टल हो। कुनै पनि विवरण प्रयोगको अनुमतिका लागि सम्पर्क गर्नुहोस्।", en: "Official portal. Contact the office for permission before reusing content." },
   footerMadeWith:   { ne: "लमजुङबासीका लागि बनाइएको",                       en: "Built for the people of Lamjung" },
 };

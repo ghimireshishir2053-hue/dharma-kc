@@ -5,16 +5,19 @@ import { useState } from "react";
 import { STR, useLang, lt } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { CATEGORIES } from "@/content/categories";
+import { LETTER_KINDS } from "@/lib/submission";
 import FormError from "./FormError";
 import { BringIntoView, Field, WardInput } from "./FormField";
 import Icon from "./Icon";
+import { EmailField, FileField, filePayload, WordsArea } from "./SubmissionFields";
 import SectionHead from "./SectionHead";
 
-const emptyForm = { name: "", phone: "", palika: "", ward: "", cat: "", title: "", budget: "", benef: "", org: "", resp: "", msg: "" };
+const emptyForm = { name: "", phone: "", email: "", palika: "", ward: "", cat: "", title: "", budget: "", benef: "", org: "", resp: "", msg: "" };
 
 export default function ProjectBank() {
   const { lang, t } = useLang();
   const [form, setForm] = useState(emptyForm);
+  const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -27,12 +30,13 @@ export default function ProjectBank() {
       const res = await fetch("/api/project-bank", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, file: await filePayload(file) }),
       });
       if (res.ok) {
         const data: { id: string } = await res.json();
         setSubmitted(data.id);
         setForm(emptyForm);
+        setFile(null);
       } else {
         const data = await res.json().catch(() => ({}));
         setError(data.error ?? "server_error");
@@ -150,6 +154,9 @@ export default function ProjectBank() {
                   <Field label={t(STR.grWard)}>
                     <WardInput palika={form.palika} value={form.ward} onChange={(ward) => setForm({ ...form, ward })} />
                   </Field>
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <EmailField value={form.email} onChange={(email) => setForm({ ...form, email })} />
+                  </div>
                   <Field label={t(STR.pbBudget)} optional>
                     <input
                       value={form.budget}
@@ -190,14 +197,15 @@ export default function ProjectBank() {
                   </div>
                 </Field>
                 <Field label={t(STR.pbDesc)} style={{ marginBottom: 20 }}>
-                  <textarea
+                  <WordsArea
                     required
                     rows={5}
                     value={form.msg}
-                    onChange={(e) => setForm({ ...form, msg: e.target.value })}
+                    onChange={(msg) => setForm({ ...form, msg })}
                     placeholder={t(STR.pbDescPh)}
                   />
                 </Field>
+                <FileField label={t(STR.grAttach)} hint={STR.grAttachHint} kinds={LETTER_KINDS} file={file} onChange={setFile} onError={setError} />
                 <FormError code={error} />
                 <button type="submit" disabled={submitting} className="btn btn-primary">
                   {t(STR.pbSubmit)} <Icon name="arrow-right" size={14} />

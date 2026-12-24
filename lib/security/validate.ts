@@ -1,4 +1,5 @@
 import { MUNICIPALITIES } from "@/content/municipalities";
+import { countWords, MAX_WORDS } from "@/lib/submission";
 import type { Body } from "./request";
 
 export class Invalid extends Error {
@@ -24,6 +25,27 @@ export function optText(b: Body, field: string, max: number): string | null {
   const v = raw.replace(CONTROL, "").trim();
   if (v.length > max) throw new Invalid(field);
   return v || null;
+}
+
+/** Free text of up to MAX_WORDS words. The character cap only stops abuse. */
+export function optEssay(b: Body, field: string): string | null {
+  const v = optText(b, field, 12_000);
+  if (v && countWords(v) > MAX_WORDS) throw new Invalid("words");
+  return v;
+}
+
+export function essay(b: Body, field: string): string {
+  const v = optEssay(b, field);
+  if (!v) throw new Invalid(field);
+  return v;
+}
+
+export const isEmail = (v: string) => /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i.test(v);
+
+export function optEmail(b: Body, field = "email"): string | null {
+  const v = optText(b, field, 200);
+  if (v && !isEmail(v)) throw new Invalid(field);
+  return v;
 }
 
 export function int(b: Body, field: string, min: number, max: number): number {

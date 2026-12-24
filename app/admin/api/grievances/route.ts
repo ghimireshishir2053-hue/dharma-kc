@@ -26,7 +26,10 @@ export const PUT = adminRoute("grievances", async (req, admin) => {
 
 export const DELETE = adminRoute("grievances", async (req, admin) => {
   const refId = refIdParam(req);
-  await prisma.grievance.delete({ where: { refId } });
+  await prisma.$transaction([
+    prisma.grievance.delete({ where: { refId } }),
+    prisma.attachment.deleteMany({ where: { refId } }),
+  ]);
   await audit(admin, "grievances.delete", refId);
   return NextResponse.json({ success: true });
 });

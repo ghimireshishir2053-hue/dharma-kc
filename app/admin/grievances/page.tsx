@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { ContactExtras } from "@/components/admin/ContactExtras";
 import { ProtectedAdminLayout } from "@/components/admin/ProtectedLayout";
 import { CATEGORIES } from "@/content/categories";
 import { MUNICIPALITIES } from "@/content/municipalities";
@@ -10,6 +11,8 @@ type GrievanceRow = {
   refId: string;
   name: string;
   phone: string;
+  email: string | null;
+  attachment: string | null;
   palika: string;
   ward: number;
   category: string;
@@ -134,6 +137,7 @@ function GrievancesContent() {
                 <div style={{ fontSize: "14.5px", color: "#14181D", marginBottom: "8px", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{row.message}</div>
                 <div style={{ fontSize: "12.5px", color: "#6B7280", marginBottom: "14px" }}>
                   👤 {row.name} &nbsp;·&nbsp; 📞 {row.phone}
+                  <ContactExtras refId={row.refId} email={row.email} file={row.attachment} />
                   &nbsp;·&nbsp; {new Date(row.createdAt).toLocaleDateString()}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>

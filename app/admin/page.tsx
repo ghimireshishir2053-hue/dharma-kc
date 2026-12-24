@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -66,9 +67,7 @@ export default function AdminLogin() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, marginBottom: "28px" }}>
-          <div style={{ width: 40, height: 40, borderRadius: 10, background: "#0094DA", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 18 }}>
-            ध
-          </div>
+          <Logo size={72} />
           <h1 style={{ fontSize: "20px", textAlign: "center", color: "#14181D", margin: 0, fontWeight: 600 }}>
             Admin Portal
           </h1>

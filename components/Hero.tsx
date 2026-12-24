@@ -31,8 +31,8 @@ export default function Hero() {
             </h1>
             <div
               style={{
-                fontSize: 20, color: "var(--ink-dim)", fontWeight: 400,
-                marginBottom: 40, lineHeight: 1.35, maxWidth: 560,
+                fontSize: 18, color: "var(--ink-dim)", fontWeight: 400,
+                marginBottom: 40, lineHeight: 1.5, maxWidth: 620, whiteSpace: "pre-line",
               }}
             >
               {t(tagline)}
@@ -229,7 +229,7 @@ export default function Hero() {
               <div className="photo-blue-bg" aria-hidden />
               <Image
                 src="/portraits/dharma.jpg"
-                alt="Hon. Dharma Raj K.C."
+                alt="Hon. Dharma K.C."
                 fill
                 priority
                 sizes="(max-width: 1280px) 40vw, 500px"

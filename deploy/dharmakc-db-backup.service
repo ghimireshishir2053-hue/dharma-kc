@@ -6,5 +6,8 @@ After=postgresql.service
 Type=oneshot
 User=postgres
 UMask=0077
+# Two full copies including attached files, and a small dated copy without them
+# (dated copies are never removed, so attachments would fill the disk).
+ExecStart=/bin/sh -c 'if [ -f /var/backups/dharmakc/db-latest.dump ]; then mv -f /var/backups/dharmakc/db-latest.dump /var/backups/dharmakc/db-previous.dump; fi'
 ExecStart=/usr/bin/pg_dump -Fc --file=/var/backups/dharmakc/db-latest.dump dharmakc
-ExecStart=/bin/sh -c 'cp /var/backups/dharmakc/db-latest.dump /var/backups/dharmakc/db-$$(date +%%F).dump'
+ExecStart=/bin/sh -c "/usr/bin/pg_dump -Fc --exclude-table-data='public.\"Attachment\"' --file=/var/backups/dharmakc/db-$$(date +%%F).dump dharmakc"

@@ -4,7 +4,9 @@ import { genRefId } from "@/lib/refId";
 import { CATEGORIES } from "@/content/categories";
 import { fail, logError, readPublicForm } from "@/lib/security/request";
 import { clientIp, hit } from "@/lib/security/rateLimit";
-import { Invalid, oneOf, palikaWard, phone, text } from "@/lib/security/validate";
+import { LETTER_KINDS } from "@/lib/submission";
+import { assertRoomFor, MAX_UPLOAD_BODY, optFile } from "@/lib/security/upload";
+import { essay, Invalid, oneOf, optEmail, palikaWard, phone, text } from "@/lib/security/validate";
 
 const CATEGORY_IDS = CATEGORIES.map((c) => c.id);
 
@@ -15,20 +17,27 @@ const STATUS_LABEL: Record<string, { ne: string; en: string; kind: "ok" | "pendi
 };
 
 export async function POST(req: Request) {
-  const r = await readPublicForm(req, "grievance");
+  const r = await readPublicForm(req, "grievance", MAX_UPLOAD_BODY);
   if ("res" in r) return r.res;
   try {
     const refId = genRefId("LJ");
-    await prisma.grievance.create({
-      data: {
-        refId,
-        name: text(r.body, "name", 100),
-        phone: phone(r.body),
-        ...palikaWard(r.body),
-        category: oneOf(r.body, "cat", CATEGORY_IDS),
-        message: text(r.body, "msg", 5000),
-      },
-    });
+    const file = optFile(r.body, "file", LETTER_KINDS);
+    await assertRoomFor(file);
+    await prisma.$transaction([
+      prisma.grievance.create({
+        data: {
+          refId,
+          name: text(r.body, "name", 100),
+          phone: phone(r.body),
+          email: optEmail(r.body),
+          ...palikaWard(r.body),
+          category: oneOf(r.body, "cat", CATEGORY_IDS),
+          message: essay(r.body, "msg"),
+          attachment: file?.name,
+        },
+      }),
+      ...(file ? [prisma.attachment.create({ data: { refId, ...file } })] : []),
+    ]);
     return NextResponse.json({ id: refId });
   } catch (err) {
     if (err instanceof Invalid) return fail(err.message, 400);

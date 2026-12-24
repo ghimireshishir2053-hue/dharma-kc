@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { ContactExtras } from "@/components/admin/ContactExtras";
 import { ProtectedAdminLayout } from "@/components/admin/ProtectedLayout";
 import { COLLAB_INTERESTS } from "@/content/collabInterests";
 import { MUNICIPALITIES } from "@/content/municipalities";
@@ -10,6 +11,8 @@ type MemberRow = {
   refId: string;
   name: string;
   phone: string;
+  email: string | null;
+  cv: string | null;
   sector: string;
   country: string;
   palika: string;
@@ -141,6 +144,7 @@ function DiasporaContent() {
                 )}
                 <div style={{ fontSize: "12.5px", color: "#6B7280", marginBottom: "14px" }}>
                   📞 {row.phone}
+                  <ContactExtras refId={row.refId} email={row.email} file={row.cv} />
                   &nbsp;·&nbsp; {new Date(row.createdAt).toLocaleDateString()}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>

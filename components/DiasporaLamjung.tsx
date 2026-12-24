@@ -6,16 +6,19 @@ import { STR, useLang } from "@/lib/i18n";
 import { MUNICIPALITIES } from "@/content/municipalities";
 import { COLLAB_INTERESTS } from "@/content/collabInterests";
 import type { CollabInterestId } from "@/lib/types";
+import { CV_KINDS } from "@/lib/submission";
 import FormError from "./FormError";
 import { BringIntoView, Field } from "./FormField";
 import Icon from "./Icon";
+import { EmailField, FileField, filePayload, WordsArea } from "./SubmissionFields";
 import SectionHead from "./SectionHead";
 
-const emptyForm = { name: "", phone: "", sector: "", country: "", palika: "", interest: "" as CollabInterestId | "", message: "" };
+const emptyForm = { name: "", phone: "", email: "", sector: "", country: "", palika: "", interest: "" as CollabInterestId | "", message: "" };
 
 export default function DiasporaLamjung() {
   const { lang, t } = useLang();
   const [form, setForm] = useState(emptyForm);
+  const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -28,12 +31,13 @@ export default function DiasporaLamjung() {
       const res = await fetch("/api/diaspora", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, file: await filePayload(file) }),
       });
       if (res.ok) {
         const data: { id: string } = await res.json();
         setSubmitted(data.id);
         setForm(emptyForm);
+        setFile(null);
       } else {
         const data = await res.json().catch(() => ({}));
         setError(data.error ?? "server_error");
@@ -91,6 +95,9 @@ export default function DiasporaLamjung() {
                   <Field label={t(STR.grPhone)}>
                     <input required type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+977" />
                   </Field>
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <EmailField value={form.email} onChange={(email) => setForm({ ...form, email })} />
+                  </div>
                   <Field label={t(STR.dlSector)}>
                     <input required value={form.sector} onChange={(e) => setForm({ ...form, sector: e.target.value })} placeholder={t(STR.dlSectorPh)} />
                   </Field>
@@ -125,13 +132,13 @@ export default function DiasporaLamjung() {
                   </div>
                 </Field>
                 <Field label={t(STR.dlMessage)} optional style={{ marginBottom: 20 }}>
-                  <textarea
-                    rows={4}
+                  <WordsArea
                     value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    onChange={(message) => setForm({ ...form, message })}
                     placeholder={t(STR.dlMessagePh)}
                   />
                 </Field>
+                <FileField label={t(STR.dlCv)} hint={STR.dlCvHint} kinds={CV_KINDS} file={file} onChange={setFile} onError={setError} />
                 <FormError code={error} />
                 <button type="submit" disabled={submitting || !form.interest} className="btn btn-primary">
                   {t(STR.dlSubmit)} <Icon name="arrow-right" size={14} />
