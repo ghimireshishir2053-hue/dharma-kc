@@ -6,7 +6,7 @@ import { audit } from "@/lib/admin/auth";
 import { SITE_FIELDS } from "@/lib/siteContent";
 import { loadSiteValues } from "@/lib/siteContent.server";
 import { readJson } from "@/lib/security/request";
-import { httpsUrl, Invalid, optText, phone } from "@/lib/security/validate";
+import { httpsUrl, Invalid, isEmail, optText, phone } from "@/lib/security/validate";
 
 export const GET = adminRoute("content", async () => NextResponse.json(await loadSiteValues()));
 
@@ -25,7 +25,7 @@ export const PUT = adminRoute("content", async (req, admin) => {
         value = httpsUrl(value, f.key, ["docs.google.com"]);
         if (!new URL(value).pathname.startsWith("/forms/")) throw new Invalid(f.key);
       }
-      if (f.type === "email" && !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(value)) throw new Invalid(f.key);
+      if (f.type === "email" && !isEmail(value)) throw new Invalid(f.key);
       if (f.type === "phone") value = phone(r.body, f.key);
       if (f.type === "toggle" && value !== "yes" && value !== "no") throw new Invalid(f.key);
     }

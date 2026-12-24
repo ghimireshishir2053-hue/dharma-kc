@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import DiasporaLamjung from "@/components/DiasporaLamjung";
 
 export const metadata: Metadata = {
-  title: "Diaspora Lamjung — MP Dharma Raj K.C.",
+  title: "Diaspora Lamjung — MP Dharma K.C.",
   description:
     "A network connecting the MP, citizens, and the nation with Lamjung's diaspora abroad for collaboration on investment, mentorship, skill transfer, and trade.",
 };

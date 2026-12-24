@@ -4,6 +4,7 @@ import { STR, useLang, lt, BiString } from "@/lib/i18n";
 import { useSite } from "@/lib/site";
 import { todayBs } from "@/lib/bsCalendar";
 import Icon from "./Icon";
+import Logo from "./Logo";
 import SocialIcon from "./SocialIcon";
 
 // Sections that live on their own route rather than as a homepage anchor.
@@ -61,16 +62,7 @@ export default function Footer() {
         <div className="r-grid-footer">
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
-              <div
-                style={{
-                  width: 40, height: 40, borderRadius: 8,
-                  background: "var(--accent)", color: "var(--accent-ink)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontFamily: "var(--f-deva-serif)", fontWeight: 700, fontSize: 22,
-                }}
-              >
-                ध
-              </div>
+              <Logo size={64} />
               <div>
                 <div style={{ fontSize: 16, fontWeight: 600 }}>{lt(MP_DATA, "name", lang)}</div>
                 <div className="mono" style={{ fontSize: 13, color: "var(--ink-muted)" }}>
@@ -85,8 +77,8 @@ export default function Footer() {
               }}
             >
               {lang === "en"
-                ? "Official portal for Hon. Dharma Raj K.C., Member of Parliament, House of Representatives, representing Lamjung in Nepal's Federal Parliament."
-                : "माननीय धर्मराज के.सी. — सांसद, प्रतिनिधि सभा, संघीय संसद नेपाल, लमजुङ प्रतिनिधित्व गर्ने आधिकारिक पोर्टल।"}
+                ? "Official portal for Hon. Dharma K.C., Member of Parliament, House of Representatives, representing Lamjung in Nepal's Federal Parliament."
+                : "माननीय धर्म के.सी. — सांसद, प्रतिनिधि सभा, संघीय संसद नेपाल, लमजुङ प्रतिनिधित्व गर्ने आधिकारिक पोर्टल।"}
             </p>
             <div
               style={{
@@ -97,9 +89,11 @@ export default function Footer() {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Icon name="pin" size={14} /> {t(STR.footerAddress)}
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <Icon name="mail" size={14} /> <a href={`mailto:${MP_DATA.email}`}>{MP_DATA.email}</a>
-              </div>
+              {[MP_DATA.altEmail, MP_DATA.email].filter(Boolean).map((email) => (
+                <div key={email} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <Icon name="mail" size={14} /> <a href={`mailto:${email}`}>{email}</a>
+                </div>
+              ))}
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Icon name="phone" size={14} /> <a href={`tel:${MP_DATA.phone.replace(/[^+\d]/g, "")}`}>{MP_DATA.phone}</a>
               </div>
@@ -107,7 +101,7 @@ export default function Footer() {
 
             <div style={{ marginTop: 24 }}>
               <div className="eyebrow" style={{ marginBottom: 12 }}>
-                {lang === "en" ? "Find Dharma K.C. on" : "धर्मराज के.सी.लाई यहाँ भेट्नुहोस्"}
+                {lang === "en" ? "Find Dharma K.C. on" : "धर्म के.सी.लाई यहाँ भेट्नुहोस्"}
               </div>
               <div style={{ display: "flex", gap: 10 }}>
                 {SOCIALS.map((s) => (

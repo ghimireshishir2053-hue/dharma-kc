@@ -168,8 +168,8 @@ export default function AnnouncementModal() {
 
           <p style={{ color: "var(--ink-dim)", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
             {lang === "en"
-              ? "The Office of Hon. Dharma Raj K.C., MP (Lamjung), invites experts and stakeholders across sectors — education, health, tourism, hydropower, water, roads, agriculture, finance, and more — to co-create practical solutions for Lamjung's sustainable development."
-              : "माननीय धर्मराज के.सी., सांसद (लमजुङ) को कार्यालयले शिक्षा, स्वास्थ्य, पर्यटन, जलविद्युत्, खानेपानी, सडक, कृषि र वित्त जस्ता क्षेत्रका विज्ञ तथा सरोकारवालाहरूलाई लमजुङको दिगो विकासका लागि व्यावहारिक समाधान सहसिर्जना गर्न आह्वान गर्दछ।"}
+              ? "The Office of Hon. Dharma K.C., MP (Lamjung), invites experts and stakeholders across sectors — education, health, tourism, hydropower, water, roads, agriculture, finance, and more — to co-create practical solutions for Lamjung's sustainable development."
+              : "माननीय धर्म के.सी., सांसद (लमजुङ) को कार्यालयले शिक्षा, स्वास्थ्य, पर्यटन, जलविद्युत्, खानेपानी, सडक, कृषि र वित्त जस्ता क्षेत्रका विज्ञ तथा सरोकारवालाहरूलाई लमजुङको दिगो विकासका लागि व्यावहारिक समाधान सहसिर्जना गर्न आह्वान गर्दछ।"}
           </p>
 
           <div
@@ -213,8 +213,8 @@ export default function AnnouncementModal() {
             }}
           >
             {lang === "en"
-              ? "— Hon. Dharma Raj K.C., MP (Lamjung)"
-              : "— माननीय धर्मराज के.सी., सांसद लमजुङ"}
+              ? "— Hon. Dharma K.C., MP (Lamjung)"
+              : "— माननीय धर्म के.सी., सांसद लमजुङ"}
           </div>
         </div>
 

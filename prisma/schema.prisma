@@ -118,6 +118,7 @@ model Grievance {
   refId      String          @unique
   name       String
   phone      String
+  email      String?
   palika     String
   ward       Int
   category   String
@@ -140,6 +141,7 @@ model ProjectRequest {
   refId         String               @unique
   name          String
   phone         String
+  email         String?
   palika        String
   ward          Int
   category      String
@@ -166,6 +168,7 @@ model DiasporaMember {
   refId     String               @unique
   name      String
   phone     String
+  email     String?
   sector    String
   country   String
   palika    String
@@ -175,6 +178,17 @@ model DiasporaMember {
   status    DiasporaReviewStatus @default(new)
   createdAt DateTime             @default(now())
   updatedAt DateTime             @updatedAt
+}
+
+// The file sent with a grievance, project request or diaspora sign-up. Kept in
+// its own table so lists never load it; the form's row holds the file name.
+model Attachment {
+  refId     String   @id
+  name      String
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
 }
 
 // --- Public content, admin-managed ---

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { STR, useLang, lt } from "@/lib/i18n";
 import { useSite } from "@/lib/site";
 import Icon from "./Icon";
+import Logo from "./Logo";
 
 export default function Nav() {
   const { mp: MP_DATA } = useSite();
@@ -64,16 +65,7 @@ export default function Nav() {
         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}
       >
         <a href="/" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div
-            style={{
-              width: 32, height: 32, borderRadius: 8,
-              background: "var(--accent)", color: "var(--accent-ink)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontFamily: "var(--f-deva-serif)", fontWeight: 700, fontSize: 18,
-            }}
-          >
-            ध
-          </div>
+          <Logo size={44} />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontSize: 13, fontWeight: 600 }}>{lt(MP_DATA, "name", lang)}</div>
             <div

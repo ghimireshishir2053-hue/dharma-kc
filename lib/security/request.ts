@@ -52,11 +52,11 @@ export async function readJson(req: Request, maxBytes = MAX_BODY_BYTES): Promise
 const HOUR = 60 * 60 * 1000;
 
 /** Shared gate for every public form: same-site, rate limited, small JSON only. */
-export async function readPublicForm(req: Request, form: string): Promise<{ body: Body } | { res: NextResponse }> {
+export async function readPublicForm(req: Request, form: string, maxBytes = MAX_BODY_BYTES): Promise<{ body: Body } | { res: NextResponse }> {
   if (!isSameOrigin(req)) return { res: fail("forbidden", 403) };
   const wait = hit(`form:${form}:${clientIp(req)}`, 8, HOUR) || hit(`form:${form}:all`, 600, HOUR);
   if (wait) return { res: fail("rate_limited", 429, { "Retry-After": String(wait) }) };
-  return readJson(req);
+  return readJson(req, maxBytes);
 }
 
 /** Logs a failure without the submitted values, which can hold personal data. */

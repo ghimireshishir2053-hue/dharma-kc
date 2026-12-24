@@ -1,8 +1,8 @@
 import type { MP } from "@/lib/types";
 
 export const MP_DATA: MP = {
-  nameNe: "धर्मराज के.सी.",
-  nameEn: "Dharma Raj K.C.",
+  nameNe: "धर्म के.सी.",
+  nameEn: "Dharma K.C.",
   honorificNe: "माननीय",
   honorificEn: "Hon.",
   titleNe: "सांसद, प्रतिनिधि सभा",
@@ -11,9 +11,9 @@ export const MP_DATA: MP = {
   constituencyEn: "Lamjung",
   districtNe: "लमजुङ जिल्ला, गण्डकी प्रदेश",
   districtEn: "Lamjung District, Gandaki Province",
-  email: "office@dharmakc.np",
-  altEmail: "kcdharma@climateadvocacy.org",
-  phone: "+977 9851035456",
+  email: "office@dharmakc.com",
+  altEmail: "kc.dharma@parliament.gov.np",
+  phone: "+977 9841254477",
   dob: "03 December 1980",
   elected: "फागुन २१, २०८२",
   electedEn: "Falgun 21, 2082 (5 March 2026)",

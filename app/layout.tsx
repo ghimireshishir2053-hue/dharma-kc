@@ -48,9 +48,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "माननीय धर्मराज के.सी. — सांसद, लमजुङ",
+  title: "माननीय धर्म के.सी. — सांसद, लमजुङ",
   description:
-    "Official portal of Hon. Dharma Raj K.C., Member of Parliament, Lamjung, House of Representatives, Nepal.",
+    "Official portal of Hon. Dharma K.C., Member of Parliament, Lamjung, House of Representatives, Nepal.",
 };
 
 export const viewport: Viewport = {

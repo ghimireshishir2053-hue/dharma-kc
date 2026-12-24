@@ -2,7 +2,13 @@
 dharmakc.com {
 	encode zstd gzip
 	header -Server
-	request_body {
+	# Three citizen forms accept one attached file of up to 10 MB.
+	@forms path /api/grievance /api/project-bank /api/diaspora
+	@rest not path /api/grievance /api/project-bank /api/diaspora
+	request_body @forms {
+		max_size 15MB
+	}
+	request_body @rest {
 		max_size 128KB
 	}
 	reverse_proxy 127.0.0.1:3400 {

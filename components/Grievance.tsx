@@ -7,7 +7,9 @@ import { CATEGORIES } from "@/content/categories";
 import FormError from "./FormError";
 import { BringIntoView, Field, WardInput } from "./FormField";
 import Icon from "./Icon";
+import { EmailField, FileField, filePayload, WordsArea } from "./SubmissionFields";
 import SectionHead from "./SectionHead";
+import { LETTER_KINDS } from "@/lib/submission";
 import type { Grievance as GrievanceEntry } from "@/lib/types";
 
 type TrackProblem = "notFound" | "busy" | "failed";
@@ -21,7 +23,8 @@ const TRACK_TEXT: Record<TrackProblem, BiString> = {
 
 export default function Grievance() {
   const { lang, t } = useLang();
-  const [form, setForm] = useState({ name: "", phone: "", palika: "", ward: "", cat: "", msg: "" });
+  const [form, setForm] = useState({ name: "", phone: "", email: "", palika: "", ward: "", cat: "", msg: "" });
+  const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [trackId, setTrackId] = useState("");
@@ -37,12 +40,13 @@ export default function Grievance() {
       const res = await fetch("/api/grievance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, file: await filePayload(file) }),
       });
       if (res.ok) {
         const data: { id: string } = await res.json();
         setSubmitted(data.id);
-        setForm({ name: "", phone: "", palika: "", ward: "", cat: "", msg: "" });
+        setForm({ name: "", phone: "", email: "", palika: "", ward: "", cat: "", msg: "" });
+        setFile(null);
       } else {
         const data = await res.json().catch(() => ({}));
         setError(data.error ?? "server_error");
@@ -165,8 +169,11 @@ export default function Grievance() {
                   <Field label={t(STR.grWard)}>
                     <WardInput palika={form.palika} value={form.ward} onChange={(ward) => setForm({ ...form, ward })} />
                   </Field>
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <EmailField value={form.email} onChange={(email) => setForm({ ...form, email })} />
+                  </div>
                 </div>
-                <Field group label={t(STR.grCategory)} style={{ marginBottom: 16 }}>
+                <Field group label={t(STR.grCategory)} style={{ marginTop: 16, marginBottom: 16 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {CATEGORIES.map((c) => {
                       const active = form.cat === c.id;
@@ -190,11 +197,10 @@ export default function Grievance() {
                   </div>
                 </Field>
                 <Field label={t(STR.grMessage)} style={{ marginBottom: 20 }}>
-                  <textarea
+                  <WordsArea
                     required
-                    rows={4}
                     value={form.msg}
-                    onChange={(e) => setForm({ ...form, msg: e.target.value })}
+                    onChange={(msg) => setForm({ ...form, msg })}
                     placeholder={
                       lang === "en"
                         ? "Describe your issue, location, urgency..."
@@ -202,6 +208,7 @@ export default function Grievance() {
                     }
                   />
                 </Field>
+                <FileField label={t(STR.grAttach)} hint={STR.grAttachHint} kinds={LETTER_KINDS} file={file} onChange={setFile} onError={setError} />
                 <FormError code={error} />
                 <button type="submit" disabled={submitting} className="btn btn-primary">
                   {t(STR.grSubmit)} <Icon name="arrow-right" size={14} />

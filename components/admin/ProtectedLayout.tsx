@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export function ProtectedAdminLayout({ children }: { children: React.ReactNode }
       {/* Sidebar */}
       <div className="admin-side" style={{ width: "240px", background: "#14181D", color: "white", padding: "20px 14px", position: "fixed", height: "100vh", overflowY: "auto", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 6px", marginBottom: "28px" }}>
-          <div style={{ width: 30, height: 30, borderRadius: 8, background: "#0094DA", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 15 }}>ध</div>
+          <Logo size={40} />
           <span style={{ fontSize: "15px", fontWeight: 600 }}>Admin</span>
         </div>
 
