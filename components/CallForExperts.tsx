@@ -85,7 +85,8 @@ export default function CallForExperts() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "1fr 1fr",
+                // One column on phones too narrow for two; English words are longer.
+                gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${lang === "en" ? 170 : 120}px), 1fr))`,
                 gap: 10,
               }}
             >

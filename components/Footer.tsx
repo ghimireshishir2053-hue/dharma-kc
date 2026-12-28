@@ -77,8 +77,8 @@ export default function Footer() {
               }}
             >
               {lang === "en"
-                ? "Official portal for Hon. Dharma K.C., Member of Parliament, House of Representatives, representing Lamjung in Nepal's Federal Parliament."
-                : "माननीय धर्म के.सी. — सांसद, प्रतिनिधि सभा, संघीय संसद नेपाल, लमजुङ प्रतिनिधित्व गर्ने आधिकारिक पोर्टल।"}
+                ? "Official portal for Hon. Dharma K.C, Member of Parliament, House of Representatives, representing Lamjung in Nepal's Federal Parliament."
+                : "माननीय धर्म के.सी — सांसद, प्रतिनिधि सभा, संघीय संसद नेपाल, लमजुङ प्रतिनिधित्व गर्ने आधिकारिक पोर्टल।"}
             </p>
             <div
               style={{
@@ -101,7 +101,7 @@ export default function Footer() {
 
             <div style={{ marginTop: 24 }}>
               <div className="eyebrow" style={{ marginBottom: 12 }}>
-                {lang === "en" ? "Find Dharma K.C. on" : "धर्म के.सी.लाई यहाँ भेट्नुहोस्"}
+                {lang === "en" ? "Find Dharma K.C on" : "धर्म के.सीलाई यहाँ भेट्नुहोस्"}
               </div>
               <div style={{ display: "flex", gap: 10 }}>
                 {SOCIALS.map((s) => (

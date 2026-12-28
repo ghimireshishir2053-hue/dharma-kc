@@ -1,8 +1,8 @@
 import type { MP } from "@/lib/types";
 
 export const MP_DATA: MP = {
-  nameNe: "धर्म के.सी.",
-  nameEn: "Dharma K.C.",
+  nameNe: "धर्म के.सी",
+  nameEn: "Dharma K.C",
   honorificNe: "माननीय",
   honorificEn: "Hon.",
   titleNe: "सांसद, प्रतिनिधि सभा",

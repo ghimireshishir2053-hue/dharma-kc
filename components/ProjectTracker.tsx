@@ -320,7 +320,7 @@ export default function ProjectTracker() {
                 ))}
               </select>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
               <span
                 style={{
                   fontSize: 13, color: "var(--ink-muted)", fontFamily: "var(--f-mono)",
@@ -332,7 +332,7 @@ export default function ProjectTracker() {
               <select
                 value={palika}
                 onChange={(e) => setPalika(e.target.value)}
-                style={{ width: "auto", minWidth: 200, padding: "8px 12px" }}
+                style={{ width: "auto", minWidth: 0, padding: "8px 12px" }}
               >
                 <option value="all">{lang === "en" ? "All 8 palikas" : "सबै ८ पालिका"}</option>
                 {MUNICIPALITIES.map((m) => (
