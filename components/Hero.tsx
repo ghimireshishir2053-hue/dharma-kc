@@ -229,7 +229,7 @@ export default function Hero() {
               <div className="photo-blue-bg" aria-hidden />
               <Image
                 src="/portraits/dharma.jpg"
-                alt="Hon. Dharma K.C."
+                alt="Hon. Dharma K.C"
                 fill
                 priority
                 sizes="(max-width: 1280px) 40vw, 500px"

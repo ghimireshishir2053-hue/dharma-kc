@@ -75,7 +75,7 @@ export const STR: Record<string, BiString> = {
   navCalendar:    { ne: "आजको कार्यक्रम", en: "Today's Program" },
 
   calTitle:       { ne: "कार्यक्रम क्यालेन्डर", en: "Program Calendar" },
-  calSubtitle:    { ne: "सांसद धर्म के.सी.को दैनिक तालिका र सार्वजनिक कार्यक्रमहरू", en: "Hon. Dharma K.C.'s public schedule and daily engagements" },
+  calSubtitle:    { ne: "सांसद धर्म के.सीको दैनिक तालिका र सार्वजनिक कार्यक्रमहरू", en: "Hon. Dharma K.C's public schedule and daily engagements" },
   calToday:       { ne: "आज", en: "Today" },
   calNoEvents:    { ne: "यो मितिमा कुनै कार्यक्रम छैन", en: "No events on this date" },
   calHasEvent:    { ne: "कार्यक्रम भएको दिन", en: "Day with an event" },
@@ -122,7 +122,7 @@ export const STR: Record<string, BiString> = {
 
   videosKicker: { ne: "भाषण र अन्तर्वार्ता",        en: "Talks & interviews" },
   videosTitle:  { ne: "भिडियो",                     en: "Videos" },
-  videosSub:    { ne: "सांसद धर्म के.सी.का सामाजिक सञ्जालमा प्रकाशित भाषण र अन्तर्वार्ता।", en: "Talks and interviews by MP Dharma K.C. published across social media." },
+  videosSub:    { ne: "सांसद धर्म के.सीका सामाजिक सञ्जालमा प्रकाशित भाषण र अन्तर्वार्ता।", en: "Talks and interviews by MP Dharma K.C published across social media." },
   videosWatch:  { ne: "हेर्नुहोस्",                  en: "Watch" },
   videosEmpty:  { ne: "भिडियो छिट्टै थपिनेछन्।",      en: "Videos will be added soon." },
 
@@ -157,7 +157,7 @@ export const STR: Record<string, BiString> = {
   pbButtonSub:    { ne: "आफ्नो ठाउँको परियोजना दर्ता गरी बजेट माग्नुहोस्",     en: "Submit a project from your area & request funding" },
   pbKicker:       { ne: "परियोजना बैंक",                                      en: "Project Bank" },
   pbTitle:        { ne: "आफ्नो ठाउँको परियोजना दर्ता गर्नुहोस्",               en: "Submit a project from your area" },
-  pbSub:          { ne: "लमजुङका नागरिकहरूले आफ्नो वडा/पालिकाको आवश्यक परियोजना यहाँ दर्ता गरी सांसद धर्म के.सी. मार्फत सरकारबाट बजेट माग्न सक्नुहुन्छ।", en: "Lamjung citizens can register a project their ward/palika needs and request government funding through MP Dharma K.C." },
+  pbSub:          { ne: "लमजुङका नागरिकहरूले आफ्नो वडा/पालिकाको आवश्यक परियोजना यहाँ दर्ता गरी सांसद धर्म के.सी मार्फत सरकारबाट बजेट माग्न सक्नुहुन्छ।", en: "Lamjung citizens can register a project their ward/palika needs and request government funding through MP Dharma K.C" },
   pbProjTitle:    { ne: "परियोजनाको नाम",                                      en: "Project title" },
   pbProjTitlePh:  { ne: "जस्तै: राइनास–२ खानेपानी लिफ्ट योजना",                en: "e.g. Rainas-2 lift water supply scheme" },
   pbBudget:       { ne: "अनुमानित बजेट (रू.)",                                 en: "Estimated budget (NPR)" },

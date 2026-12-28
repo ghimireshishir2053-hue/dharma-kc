@@ -6,10 +6,10 @@ import { useLang } from "@/lib/i18n";
 import Icon from "./Icon";
 
 const TABS = [
-  { href: "/project-bank", icon: "building", ne: "बैंक", en: "Bank", color: "var(--accent)" },
+  { href: "/project-bank", icon: "building", ne: "परियोजना बैंक", en: "Project Bank", color: "var(--accent)" },
   { href: "/grievance", icon: "doc", ne: "गुनासो", en: "Grievance", color: "var(--accent)" },
-  { href: "/krishi-bank", icon: "sprout", ne: "कृषि बैंक", en: "Krishi", color: "var(--evergreen)" },
-  { href: "/diaspora", icon: "globe", ne: "डायस्पोरा", en: "Diaspora", color: "var(--river)" },
+  { href: "/krishi-bank", icon: "sprout", ne: "कृषि बैंक", en: "Krishi Bank", color: "var(--evergreen)" },
+  { href: "/diaspora", icon: "globe", ne: "लमजुङ डायस्पोरा", en: "Diaspora Lamjung", color: "var(--river)" },
 ] as const;
 
 export default function MobileTabBar() {
